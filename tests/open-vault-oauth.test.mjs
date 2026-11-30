@@ -57,11 +57,46 @@ test('accepts a current ES256 token with issuer, audience, vault scope, subject,
   assert.equal(result.payload.scope, 'vault');
   assert.equal(result.payload.dexter_surface, SURFACE);
   assert.deepEqual(result.identity, {
+    rail: 'vault',
     subject: SUBJECT,
     surface: SURFACE,
     issuer: VAULT_OAUTH_ISSUER,
     audience: AUDIENCE,
   });
+});
+
+const PRINCIPAL = 'FBvVSwMsrWkU66HBzgBxJVW1uPmUQVr99fWsBLgkMyXm';
+const CONNECTION = `aac_${'b'.repeat(48)}`;
+const ACTOR = '9wuBuHJrHiBtUPyfJEFgJDRVvWmfRtMTY4uG4msotLch';
+
+async function accountToken({ scope = 'account.payments', surface = CONNECTION, actor = ACTOR } = {}) {
+  return new SignJWT({ scope, dexter_surface: surface, ...(actor === null ? {} : { dexter_actor: actor }) })
+    .setProtectedHeader({ alg: 'ES256', kid: 'test', typ: 'JWT' })
+    .setIssuer(VAULT_OAUTH_ISSUER).setSubject(PRINCIPAL).setAudience(AUDIENCE)
+    .setIssuedAt(now()).setExpirationTime(now() + 300)
+    .sign(privateKey);
+}
+
+test('accepts an Account-rail token: principal subject, aac_ connection surface, executor actor', async () => {
+  const result = await verify(await accountToken());
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.identity, {
+    rail: 'account',
+    subject: PRINCIPAL,
+    surface: CONNECTION,
+    connectionId: CONNECTION,
+    principal: PRINCIPAL,
+    actor: ACTOR,
+    issuer: VAULT_OAUTH_ISSUER,
+    audience: AUDIENCE,
+  });
+});
+
+test('refuses Account-rail tokens without a valid connection id or actor, and tokens carrying both rails', async () => {
+  assert.deepEqual(await verify(await accountToken({ surface: 'a'.repeat(64) })), { ok: false, reason: 'invalid_token', detail: 'missing_or_invalid_surface' });
+  assert.deepEqual(await verify(await accountToken({ actor: null })), { ok: false, reason: 'invalid_token', detail: 'missing_actor' });
+  assert.deepEqual(await verify(await accountToken({ scope: 'vault account.payments' })), { ok: false, reason: 'insufficient_scope' });
+  assert.deepEqual(await verify(await token({ surface: CONNECTION })), { ok: false, reason: 'invalid_token', detail: 'missing_or_invalid_surface' });
 });
 
 test('accepts vault among multiple space-delimited scopes', async () => {
