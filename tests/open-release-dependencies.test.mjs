@@ -373,7 +373,7 @@ test('hosted source declares one exact internal dependency train', async () => {
     manifest.runtimePackages.map(({ name, version }) =>
       `${name}@${version}`),
     [
-      '@dexterai/x402@6.1.0',
+      '@dexterai/x402@6.2.0',
       '@modelcontextprotocol/sdk@1.30.0',
       '@modelcontextprotocol/ext-apps@1.6.0',
       'zod@4.6.7',

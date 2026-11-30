@@ -126,8 +126,8 @@
   "runtimePackages": [
     {
       "name": "@dexterai/x402",
-      "version": "6.1.0",
-      "rootSpecifier": "6.1.0"
+      "version": "6.2.0",
+      "rootSpecifier": "6.2.0"
     },
     {
       "name": "@modelcontextprotocol/sdk",
