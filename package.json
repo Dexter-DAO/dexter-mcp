@@ -42,11 +42,11 @@
     "recover:mcp:private": "npm run verify:release:runtime && npm run verify:release:installed && node scripts/release/recover-private-release.mjs"
   },
   "dependencies": {
-    "@dexterai/mcp-instructions": "2.4.2-rc.1",
-    "@dexterai/vault": "0.43.9",
-    "@dexterai/x402": "6.0.3",
+    "@dexterai/mcp-instructions": "2.4.2",
+    "@dexterai/vault": "0.44.4",
+    "@dexterai/x402": "6.1.0",
     "@dexterai/x402-core": "1.5.2",
-    "@dexterai/x402-mcp-tools": "0.9.2",
+    "@dexterai/x402-mcp-tools": "0.9.4",
     "@dexterai/x402-skills": "file:./packages/x402-skills",
     "@modelcontextprotocol/ext-apps": "1.6.0",
     "@modelcontextprotocol/sdk": "1.30.0",
@@ -79,6 +79,7 @@
     "vite": "^7.1.12"
   },
   "overrides": {
-    "@dexterai/vault": "$@dexterai/vault"
+    "@dexterai/vault": "$@dexterai/vault",
+    "@dexterai/x402": "$@dexterai/x402"
   }
 }

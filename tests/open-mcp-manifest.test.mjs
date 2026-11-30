@@ -76,11 +76,11 @@ test('manifest, server identity, and package use one release version', async () 
   assert.equal(packageJson.engines.node, '^20.19.0 || >=22.12.0');
   assert.equal(
     packageJson.dependencies['@dexterai/mcp-instructions'],
-    '2.4.2-rc.1',
+    '2.4.2',
   );
   assert.equal(
     packageJson.dependencies['@dexterai/x402-mcp-tools'],
-    '0.9.2',
+    '0.9.4',
   );
   assert.equal(
     packageJson.dependencies['@modelcontextprotocol/sdk'],

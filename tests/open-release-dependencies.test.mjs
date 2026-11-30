@@ -364,16 +364,16 @@ test('hosted source declares one exact internal dependency train', async () => {
     manifest.sourcePackages.map(({ name, version }) => `${name}@${version}`),
     [
       '@dexterai/x402-core@1.5.2',
-      '@dexterai/mcp-instructions@2.4.2-rc.1',
-      '@dexterai/x402-mcp-tools@0.9.2',
-      '@dexterai/vault@0.43.9',
+      '@dexterai/mcp-instructions@2.4.2',
+      '@dexterai/x402-mcp-tools@0.9.4',
+      '@dexterai/vault@0.44.4',
     ],
   );
   assert.deepEqual(
     manifest.runtimePackages.map(({ name, version }) =>
       `${name}@${version}`),
     [
-      '@dexterai/x402@6.0.3',
+      '@dexterai/x402@6.1.0',
       '@modelcontextprotocol/sdk@1.30.0',
       '@modelcontextprotocol/ext-apps@1.6.0',
       'zod@4.6.7',
@@ -397,10 +397,10 @@ test('hosted source declares one exact internal dependency train', async () => {
   );
   assert.deepEqual(manifest.repositories['opendexter-ide'], {
     remote: 'https://github.com/Dexter-DAO/opendexter-ide.git',
-    provenanceCommit: '8b3609de4c9b108b98b5e53206d6f0f62707cf9f',
+    provenanceCommit: 'c143d2816c71132406bdac7c3f518072f45791ef',
     rootWorkspaceBuild: {
       packageLockSha256:
-        '19f4db824e55d0d41c460e16645e5a86cb9c9efa55b55e8d42e4299e8fc0e083',
+        'db2df9b490223536bd55db19993ee69eb352b07f16c097f0d64d22fb8f791975',
       buildOrder: [
         { workspace: '@dexterai/mcp-instructions', script: 'build' },
         { workspace: '@dexterai/dextercard', script: 'build' },
@@ -411,11 +411,11 @@ test('hosted source declares one exact internal dependency train', async () => {
   for (const [name, tgzSha256] of [
     [
       '@dexterai/mcp-instructions',
-      'cca551e7302b874479499b57bb2544a4f822e7d5e6a80e1c9d5130c6f45fa2d9',
+      '7fe75531c6115437333b1f66deb66b522069d904467e7bc1c0481b04db64e4e7',
     ],
     [
       '@dexterai/x402-mcp-tools',
-      '94b378e38c7356e59bdcf293f8400e8734b4db88c8dfe2b7b88ff6b24d9b0038',
+      '7bdcc9a8c6712454c0bd1db6219d446465b77f1e72bff3a8326cc3c84b4ab7d7',
     ],
   ]) {
     const artifact = manifest.sourcePackages.find(
@@ -427,29 +427,29 @@ test('hosted source declares one exact internal dependency train', async () => {
   }
   assert.deepEqual(manifest.repositories['vault-sdk'], {
     remote: 'https://github.com/Dexter-DAO/dexter-vault-sdk.git',
-    provenanceCommit: '119b349440c605becbaeb3a75ea8769f8213d2ec',
+    provenanceCommit: '54ca08c78153ac2d3d79ec9a210d0ebe31870527',
   });
   assert.deepEqual(
     manifest.sourcePackages.find(({ name }) => name === '@dexterai/vault'),
     {
       name: '@dexterai/vault',
-      version: '0.43.9',
-      rootSpecifier: '0.43.9',
+      version: '0.44.4',
+      rootSpecifier: '0.44.4',
       source: 'vault-sdk',
       path: '.',
       entrypoint: 'dist/index.js',
-      treeHash: '64fd905eda47d98895a2e9163fcb0c2c91496e93',
+      treeHash: '12d413e2ab6f6737fe05a90354e3a0c4e5a8c434',
       packedArtifact: {
         buildScript: 'build',
         packLifecycleScripts: {
           prepack: 'npm run build && npm run typecheck',
         },
-        integrity: 'sha512-QDy1OsOYspT8MiBYslyfAJiaa/vBDEQ68BfvvYbwQWh6hUdW1aiKSVuyqFrSGE/B/iBg8dF33Z9Nk+nFvEKpOw==',
-        shasum: 'def712656121bd337dac2d8e87cad1e3b7c93184',
-        size: 831532,
-        unpackedSize: 4135762,
+        integrity: 'sha512-baS5cC18EIRPShVg03CHdi5/joYgK+S5KCc89iX8H8Vi4Y8X18Pv45YKtxmfTb3gqheGEIMyZCRGvEJkJ3twRA==',
+        shasum: '2246cfc5bfcb07c451e55f62454871f15df6873a',
+        size: 855137,
+        unpackedSize: 4222843,
         entryCount: 104,
-        tgzSha256: 'f03365b5b03131085d87f2a018f81d4e5a2aa9f739544c97f1f83d016273688f',
+        tgzSha256: '083087e1dfed6d34682e604ce19a7d2d076d34de628777c1bcd0b808f1581e1c',
       },
       install: { source: 'registry', release: 'registry' },
     },
