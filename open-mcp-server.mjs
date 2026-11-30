@@ -45,7 +45,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 import { extractMcpSessionId } from './lib/mcp-session-id.mjs';
 import { readOAuthSeedTimeoutMs } from './lib/open-oauth-seed-budget.mjs';
-import { bindAccountSession, readAccountSession } from './lib/account-session-bind.mjs';
+import { bindAccountSession, fetchAccountAuthority, readAccountSession } from './lib/account-session-bind.mjs';
 import { createOpenRequestCorrelation } from './lib/open-request-correlation.mjs';
 import {
   DEXTER_WALLET_WIDGET_URIS,
@@ -1823,6 +1823,31 @@ async function readEarningRatePct() {
   }
 }
 
+// The manage page is ACCOUNT FRONT END's /account/agents/{connectionId}; it
+// stays null until that page is live, so no link ever points at a page that
+// cannot revoke.
+function accountRailSessionId(extra) {
+  const sessionId = extra ? extractMcpSessionId(extra) : null;
+  const meta = sessionId ? sessionMeta.get(sessionId) : null;
+  return sessionId && (agentConnectionOf(meta) || oauthRailOf(meta) === OAUTH_RAIL_ACCOUNT) ? sessionId : null;
+}
+
+async function accountWalletResult(sessionId) {
+  const runtimeAuthority = await fetchAccountAuthority({
+    sessionId,
+    secret: GOVERNED_AGENT_ACTIONS_HMAC_SECRET,
+    timeoutMs: 5000,
+  });
+  const message = runtimeAuthority.status === 'active'
+    ? 'This agent has an active Dexter Account permission. Its limits are in runtimeAuthority; amounts are atomic units of runtimeAuthority.asset.'
+    : runtimeAuthority.status === 'not-connected'
+      ? 'This session is not connected to a Dexter Account permission yet. The next paid check returns the approval link.'
+      : runtimeAuthority.status === 'inactive'
+        ? 'This agent\'s Dexter Account permission cannot pay right now; runtimeAuthority.reasons says why. The next paid check returns the approval link when the owner needs to act.'
+        : 'The Dexter Account permission could not be read just now. Nothing about it is assumed; try again.';
+  return { ok: runtimeAuthority.status !== 'unavailable', mode: 'account', runtimeAuthority, message };
+}
+
 async function x402Wallet(args, extra) {
   // Identity = the MCP session's live vault binding, resolved server-side.
   // The old x-dexter-user-handle PHONE PATH is RETIRED (money-path ruling: a
@@ -2887,7 +2912,12 @@ export function createOpenMcpServer({
     _meta: WALLET_META,
   }, async (args, extra) => {
     try {
-      const result = await x402Wallet(args, extra);
+      // Dexter Account rail: the wallet view is the connection's live authority;
+      // there is no Vault to read. Everything else keeps the Vault handler.
+      const accountSessionId = accountRailSessionId(extra);
+      const result = accountSessionId
+        ? await accountWalletResult(accountSessionId)
+        : await x402Wallet(args, extra);
       const { publicResult, meta } = projectWalletResultForModel(
         result,
         WALLET_META,

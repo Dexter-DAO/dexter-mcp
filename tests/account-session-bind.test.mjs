@@ -64,3 +64,38 @@ test('projects API FEATURE MOVE authority bodies without inventing fields', () =
   assert.deepEqual(spent.reasons, ['amount-exhausted']);
   assert.equal(projectAccountAuthority(null).status, 'unavailable');
 });
+
+test('authority read signs the governed-agent runtime binding exactly as dexter-api verifies it', async () => {
+  const { fetchAccountAuthority } = await import('../lib/account-session-bind.mjs');
+  const secret = 'g'.repeat(64);
+  const sessionId = 'sess-account-1';
+  let seen;
+  const body = { ok: true, active: true, reasons: [], generation: '3', perPaymentAtomic: '7000', payee: 'FR5p', asset: 'AB3F', enforcedBy: { amount: 'program' } };
+  const result = await fetchAccountAuthority({
+    sessionId, secret, timeoutMs: 1000, now: () => 1764540000000,
+    fetchImpl: async (path, init) => { seen = { path, init }; return { status: 200, json: async () => body }; },
+  });
+  assert.equal(seen.path, '/api/account/agent/authority');
+  assert.equal(seen.init.method, 'GET');
+  assert.equal(seen.init.body, undefined);
+  const payload = [
+    'dexter-governed-agent-internal/v1', '1764540000000', sessionId, 'GET', '/api/account/agent/authority', '',
+    '74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b',
+  ].join('\n');
+  assert.deepEqual(seen.init.headers, {
+    'mcp-session-id': sessionId,
+    'x-internal-timestamp': '1764540000000',
+    'x-internal-signature': createHmac('sha256', secret).update(payload).digest('hex'),
+  });
+  assert.equal(result.status, 'active');
+  assert.equal(result.perPaymentAtomic, '7000');
+});
+
+test('authority read: no live connection, refusals and outages never invent limits', async () => {
+  const { fetchAccountAuthority } = await import('../lib/account-session-bind.mjs');
+  const base = { sessionId: 's1', secret: 'g'.repeat(64), timeoutMs: 1000 };
+  assert.equal((await fetchAccountAuthority({ ...base, fetchImpl: reply(200, { ok: true, active: false, reasons: ['no-live-connection'] }) })).status, 'not-connected');
+  assert.equal((await fetchAccountAuthority({ ...base, fetchImpl: reply(401, { error: 'bad_signature' }) })).status, 'unavailable');
+  assert.equal((await fetchAccountAuthority({ ...base, fetchImpl: async () => { throw new Error('down'); } })).status, 'unavailable');
+  assert.equal((await fetchAccountAuthority({ ...base, secret: '' })).status, 'unavailable');
+});
