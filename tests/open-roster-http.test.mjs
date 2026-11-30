@@ -1254,7 +1254,7 @@ test('dexter_trade is Primary-only and preserves route answers through the HTTP 
     const result = await primary.callTool(request());
     assert.equal(result.isError, false);
     assert.deepEqual(result.structuredContent, state.body);
-    assert.deepEqual(JSON.parse(result.content[0].text), state.body);
+    assert.ok(result.content[0].text.length > 0); // prose for text-only hosts
     assert.equal(state.calls, before + 1);
   }
   for (const status of [409, 503]) {
@@ -1268,7 +1268,7 @@ test('dexter_trade is Primary-only and preserves route answers through the HTTP 
     const result = await primary.callTool(request());
     assert.equal(result.isError, true);
     assert.deepEqual(result.structuredContent, state.body);
-    assert.deepEqual(JSON.parse(result.content[0].text), state.body);
+    assert.ok(result.content[0].text.length > 0); // prose for text-only hosts
     assert.equal(state.calls, before + 1);
   }
   // This budget fits before authorization delay, including the 1 s reserve.

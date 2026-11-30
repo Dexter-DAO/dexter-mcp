@@ -50,8 +50,8 @@ test('exact producer maintenance responses preserve caller identity through the 
     assert.equal(envelope.isError, true);
     assert.deepEqual(Object.keys(envelope.structuredContent), ['presentation']);
     assert.equal(GOVERNED_PRESENTED_OUTPUT_SCHEMAS[operation].safeParse(envelope.structuredContent).success, true);
-    assert.deepEqual(envelope.structuredContent.presentation, JSON.parse(envelope.content[0].text));
-    const shown = JSON.parse(envelope.content[0].text);
+    assert.ok(typeof envelope.content[0].text === 'string' && envelope.content[0].text.length > 0); // text-only hosts get prose (lib/open-result-text.mjs)
+    const shown = envelope.structuredContent.presentation;
     assert.equal(shown.status, 'paused');
     assert.match(shown.summary, /temporarily unavailable.*maintenance/);
     assert.equal(shown.executionOutcome, 'not_reported');
@@ -236,14 +236,14 @@ for (const operation of Object.keys(inputs)) {
     t.after(async () => { await client.close(); await server.close(); });
     await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
     const tools = (await client.listTools()).tools;
-    assert.equal(tools.length, 17);
+    assert.equal(tools.length, 18);
     assert.ok(tools.some(tool => tool.name === 'dexter_report_work'));
     const listed = tools.find(tool => tool.name === name);
     const result = await client.callTool({ name, arguments: inputs[operation] });
     assert.equal(calls, 1);
     assert.equal(result.isError, true);
     assert.deepEqual(Object.keys(result.structuredContent), ['presentation']);
-    assert.deepEqual(result.structuredContent.presentation, JSON.parse(result.content[0].text));
+    assert.ok(typeof result.content[0].text === 'string' && result.content[0].text.length > 0); // text-only hosts get prose (lib/open-result-text.mjs)
     assert.deepEqual(result._meta['dexter/governedWidgetResult'], normalize(operation).body);
     const validation = new AjvJsonSchemaValidator().getValidator(listed.outputSchema)(result.structuredContent);
     assert.equal(validation.valid, true, validation.errorMessage);

@@ -384,7 +384,7 @@ test('hosted source declares one exact internal dependency train', async () => {
   assert.equal(manifest.node, '^20.19.0 || >=22.12.0');
   assert.deepEqual(manifest.repositories.hosted, {
     remote: 'https://github.com/Dexter-DAO/dexter-mcp.git',
-    provenanceCommit: 'ac38fa4d7f6ffdc195451083032d6a7342794dda',
+    provenanceCommit: '0e89448872f54bba80e871892ea559e856f114b6',
   });
   assert.deepEqual(
     manifest.sourcePackages.map(({ install }) => install),

@@ -9,7 +9,7 @@
   "repositories": {
     "hosted": {
       "remote": "https://github.com/Dexter-DAO/dexter-mcp.git",
-      "provenanceCommit": "c08a7af1b99342f1d51eafeeeb1b676fa324f8b9"
+      "provenanceCommit": "0e89448872f54bba80e871892ea559e856f114b6"
     },
     "opendexter-ide": {
       "remote": "https://github.com/Dexter-DAO/opendexter-ide.git",
@@ -45,7 +45,7 @@
       "source": "hosted",
       "path": "packages/x402-core",
       "entrypoint": "dist/index.js",
-      "treeHash": "e5865db9136af29ed32507e08ede0fbc11ddcbb4",
+      "treeHash": "d1dd314c5ced90f216197db7bcd583e260e359a1",
       "install": {
         "source": "workspace",
         "release": "workspace"

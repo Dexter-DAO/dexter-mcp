@@ -13,7 +13,7 @@ const source = await readFile(new URL('../open-mcp-server.mjs', import.meta.url)
 // authenticated session and backend transport are replaced; result projectors
 // and the public output schema are the shipped implementations.
 const statusFunction = source.slice(source.indexOf('async function x402IntentStatus('), source.indexOf('async function x402Fetch('));
-const statusRegistration = source.slice(source.indexOf("registerOpenTool(server, 'x402_status'"), source.indexOf("registerOpenTool(server, 'x402_mcp_tools'"));
+const statusRegistration = source.slice(source.indexOf("registerOpenTool(server, 'x402_status'"), source.indexOf("registerOpenTool(server, 'x402_prepare_tab'"));
 const ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
 async function invoke({ data, httpStatus = 200, fetchImpl, session = { sessionId: 'original-session', authenticated: true, lookupFailed: false } }) {
