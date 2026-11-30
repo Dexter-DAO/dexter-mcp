@@ -90,6 +90,10 @@ test('accepts an Account-rail token: principal subject, aac_ connection surface,
     issuer: VAULT_OAUTH_ISSUER,
     audience: AUDIENCE,
   });
+  // The verified identity pins on a session exactly as the request path does.
+  const meta = pinOAuthVaultIdentity(createOpenSessionMeta(), result.identity);
+  assert.equal(meta.vaultOAuthIdentity.rail, 'account');
+  assert.equal(oauthVaultIdentityStatus(meta, result.identity), 'match');
 });
 
 test('refuses Account-rail tokens without a valid connection id or actor, and tokens carrying both rails', async () => {

@@ -45,7 +45,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 import { extractMcpSessionId } from './lib/mcp-session-id.mjs';
 import { readOAuthSeedTimeoutMs } from './lib/open-oauth-seed-budget.mjs';
-import { bindAccountSession } from './lib/account-session-bind.mjs';
+import { bindAccountSession, readAccountSession } from './lib/account-session-bind.mjs';
 import { createOpenRequestCorrelation } from './lib/open-request-correlation.mjs';
 import {
   DEXTER_WALLET_WIDGET_URIS,
@@ -197,6 +197,10 @@ import {
   isAnyIdentityBound,
   isVaultBound,
   markAccountBound,
+  markAgentConnectionBound,
+  agentConnectionOf,
+  oauthRailOf,
+  OAUTH_RAIL_ACCOUNT,
   markVaultBound,
   openSessionResourceStatus,
   oauthVaultIdentityOf,
@@ -979,12 +983,42 @@ function signedInternalHeaders(value) {
   return { 'x-internal-timestamp': ts, 'x-internal-signature': sig };
 }
 
+function markSessionAgentConnection(sessionId, binding) {
+  if (!sessionId) return;
+  sessionMeta.set(sessionId, markAgentConnectionBound(sessionMeta.get(sessionId), binding));
+}
+
+// An Account-rail session (pinned at OAuth time) never consults the Vault
+// binding table: dexter-api resolves its Account from mcp_session_id through
+// SERVERS' agent-connection binding. Its durable fallback is SERVERS' own
+// session read, used only when this process lost the in-memory binding.
+async function resolveAccountIntentSession(sessionId) {
+  if (!ACCOUNT_RAIL_ENABLED) return { sessionId, authenticated: false, lookupFailed: false, rail: OAUTH_RAIL_ACCOUNT };
+  let read;
+  try {
+    read = await readAccountSession({ sessionId, secret: INTERNAL_HMAC_SECRET, timeoutMs: 2000 });
+  } catch (err) {
+    console.warn(`[open-mcp] account session read failed (${safeErrorLabel(err)})`);
+    read = { ok: false, transient: true };
+  }
+  if (read.ok) {
+    markSessionAgentConnection(sessionId, read);
+    return { sessionId, authenticated: true, lookupFailed: false, rail: OAUTH_RAIL_ACCOUNT };
+  }
+  return { sessionId, authenticated: false, lookupFailed: read.transient === true, rail: OAUTH_RAIL_ACCOUNT };
+}
+
 async function resolveIntentSession(extra) {
   const sessionId = extra ? extractMcpSessionId(extra) : null;
   if (!sessionId || !PAY_SESSION_ID_RE.test(sessionId)) {
     return { sessionId: null, authenticated: false, lookupFailed: false };
   }
-  if (isVaultBound(sessionMeta.get(sessionId))) {
+  const meta = sessionMeta.get(sessionId);
+  if (agentConnectionOf(meta)) {
+    return { sessionId, authenticated: true, lookupFailed: false, rail: OAUTH_RAIL_ACCOUNT };
+  }
+  if (oauthRailOf(meta) === OAUTH_RAIL_ACCOUNT) return resolveAccountIntentSession(sessionId);
+  if (isVaultBound(meta)) {
     return { sessionId, authenticated: true, lookupFailed: false };
   }
   const binding = await checkSessionVaultBinding(sessionId);
@@ -3122,7 +3156,9 @@ async function seedSessionAuthorization(token, payload, identity, sessionId) {
   });
   if (result.ok) console.log(`[open-mcp] account-session-bind ${diagnostic}`);
   else console.warn(`[open-mcp] account-session-bind ${diagnostic}`);
-  return result.ok ? { ok: true, rail: 'account', status: result.status, connectionId: result.connectionId } : result;
+  if (!result.ok) return result;
+  markSessionAgentConnection(sessionId, result);
+  return { ok: true, rail: 'account', status: result.status, connectionId: result.connectionId };
 }
 
 async function seedOAuthVaultBinding(token, payload, identity, sessionId) {
