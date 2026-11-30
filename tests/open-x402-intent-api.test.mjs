@@ -613,10 +613,12 @@ test('Account consent links: new-connection page with one request_id, or a conne
     assert.equal(readOpenX402ConsentUrl({ consentUrl: bad }), undefined, bad);
   }
   assert.equal(readOpenX402ConsentUrl({ nextAction: { kind: 'other', url: fresh } }), undefined);
-  const held = `https://dexter.cash/account/agents/${ACCOUNT_CONN}/approve/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c`;
+  const held = `https://dexter.cash/account/agents/${ACCOUNT_CONN}/approve/aap_${'d'.repeat(32)}`;
   assert.equal(readOpenX402ConsentUrl({ approvalUrl: held }), held);
   assert.equal(readOpenX402ConsentUrl({ approvalUrl: `${held}?x=1` }), undefined);
   assert.equal(readOpenX402ConsentUrl({ approvalUrl: `https://dexter.cash/account/agents/${ACCOUNT_CONN}/approve/not-a-uuid` }), undefined);
+  assert.equal(readOpenX402ConsentUrl({ approvalUrl: `https://dexter.cash/account/agents/${ACCOUNT_CONN}/approve/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c` }), undefined);
+  assert.equal(readOpenX402ConsentUrl({ approvalUrl: `https://dexter.cash/account/agents/${ACCOUNT_CONN}` }), `https://dexter.cash/account/agents/${ACCOUNT_CONN}`);
   assert.equal(readOpenX402ConsentUrl({ approval: { namespace: 'dexter-native-exact-owner-consent-link/v1', consentUrl: fresh } }), undefined);
 });
 

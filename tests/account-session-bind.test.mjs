@@ -35,6 +35,9 @@ test('needs-approval, definitive and transient answers stay distinct', () => {
     assert.deepEqual(normalizeAccountBinding(s, { error: e }), { ok: false, transient: false, reason: e });
   }
   assert.deepEqual(normalizeAccountBinding(503, { error: 'temporarily_unavailable' }), { ok: false, transient: true, reason: 'temporarily_unavailable' });
+  // After recovery or passkey rotation the owner re-grants on the connection page.
+  assert.deepEqual(normalizeAccountBinding(200, { status: 'needs-approval', reason: 'regrant', connectionId: CONN, principal: 'P', approvalUrl: `https://dexter.cash/account/agents/${CONN}` }),
+    { ok: true, status: 'needs-approval', connectionId: CONN, principal: 'P', approvalUrl: `https://dexter.cash/account/agents/${CONN}` });
   assert.deepEqual(normalizeAccountBinding(200, { status: 'bound' }), { ok: false, transient: true, reason: 'malformed_success' });
   assert.deepEqual(normalizeAccountBinding(404, { error: 'session_not_bound' }), { ok: false, transient: false, reason: 'session_not_bound' });
 });

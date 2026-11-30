@@ -45,7 +45,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 import { extractMcpSessionId } from './lib/mcp-session-id.mjs';
 import { readOAuthSeedTimeoutMs } from './lib/open-oauth-seed-budget.mjs';
-import { bindAccountSession, fetchAccountAuthority, readAccountSession } from './lib/account-session-bind.mjs';
+import { bindAccountSession, fetchAccountAuthority, projectAccountAuthority, readAccountSession } from './lib/account-session-bind.mjs';
 import { createOpenRequestCorrelation } from './lib/open-request-correlation.mjs';
 import {
   DEXTER_WALLET_WIDGET_URIS,
@@ -151,6 +151,7 @@ import {
   OPEN_TOOL_CONTRACTS,
   OPEN_TOOL_NAMES,
   OPEN_PRIMARY_ONLY_TOOL_NAMES,
+  openToolNamesForRail,
   PROVIDER_DATA_POLICY,
   finalizeOpenToolContracts,
   installOpenToolContracts,
@@ -1826,6 +1827,17 @@ async function readEarningRatePct() {
 // The manage page is ACCOUNT FRONT END's /account/agents/{connectionId}; it
 // stays null until that page is live, so no link ever points at a page that
 // cannot revoke.
+function accountSessionToolMoved(tool, replacement, meta) {
+  const data = {
+    ok: false,
+    error: 'tool_not_available_for_account',
+    message: replacement
+      ? `${tool} reads the old Dexter Wallet. This session uses a Dexter Account; call ${replacement} instead.`
+      : `${tool} reads the old Dexter Wallet and is not available for a Dexter Account session yet.`,
+  };
+  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data, isError: true, _meta: meta };
+}
+
 function accountRailSessionId(extra) {
   const sessionId = extra ? extractMcpSessionId(extra) : null;
   const meta = sessionId ? sessionMeta.get(sessionId) : null;
@@ -2418,18 +2430,23 @@ const SKILLS_ROOT = (() => {
 // advertises the retired enroll-link relay. Build through a fail-closed local
 // sanitizer and append the authoritative native-OAuth/spend boundary.
 const SERVER_INSTRUCTIONS = buildOpenServerInstructions();
+const ACCOUNT_SERVER_INSTRUCTIONS = buildOpenServerInstructions({ rail: 'account' });
 
 export function createOpenMcpServer({
   includeResources = true,
   listedToolNames,
   requestCorrelation,
+  rail = 'vault',
 } = {}) {
+  // The session's sign-in is verified and pinned before its server exists, so
+  // its instructions describe exactly the tools it lists.
+  const instructions = rail === OAUTH_RAIL_ACCOUNT ? ACCOUNT_SERVER_INSTRUCTIONS : SERVER_INSTRUCTIONS;
   assertOpenToolAuthPolicyCoverage(ALL_TOOLS);
   const server = new McpServer({
     name: SERVER_NAME,
     version: OPEN_MCP_VERSION,
   }, {
-    instructions: SERVER_INSTRUCTIONS,
+    instructions,
   });
   requestCorrelation?.observeServer(server.server);
   installOpenToolContracts(server);
@@ -2912,12 +2929,10 @@ export function createOpenMcpServer({
     _meta: WALLET_META,
   }, async (args, extra) => {
     try {
-      // Dexter Account rail: the wallet view is the connection's live authority;
-      // there is no Vault to read. Everything else keeps the Vault handler.
-      const accountSessionId = accountRailSessionId(extra);
-      const result = accountSessionId
-        ? await accountWalletResult(accountSessionId)
-        : await x402Wallet(args, extra);
+      // An Account session lists dexter_account instead; this Vault tool
+      // never answers for it (no alias outlives the thing it names).
+      if (accountRailSessionId(extra)) return accountSessionToolMoved('dexter_wallet', 'dexter_account', WALLET_META);
+      const result = await x402Wallet(args, extra);
       const { publicResult, meta } = projectWalletResultForModel(
         result,
         WALLET_META,
@@ -2933,6 +2948,24 @@ export function createOpenMcpServer({
     }
   });
 
+  registerOpenTool(server, 'dexter_account', {
+    title: 'Dexter Account',
+    description: 'Read what this agent may spend from the Dexter Account that approved it: the live permission, its limits, the one payee it allows, and its expiry. Makes no payment and changes nothing.',
+    inputSchema: {},
+    annotations: { readOnlyHint: true },
+  }, async (_args, extra) => {
+    const sessionId = accountRailSessionId(extra);
+    const data = sessionId
+      ? await accountWalletResult(sessionId)
+      : {
+        ok: false,
+        mode: 'account',
+        runtimeAuthority: projectAccountAuthority(null),
+        message: 'This session is not signed in with a Dexter Account.',
+      };
+    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data };
+  });
+
   registerOpenTool(server, 'dexter_wallet_portfolio', {
     title: 'Dexter Wallet Portfolio',
     description:
@@ -2942,6 +2975,7 @@ export function createOpenMcpServer({
     _meta: PORTFOLIO_META,
   }, async (args, extra) => {
     try {
+      if (accountRailSessionId(extra)) return accountSessionToolMoved('dexter_wallet_portfolio', null, PORTFOLIO_META);
       const { _portfolioCard, ...result } = await dexterPortfolio(args, extra);
       if (isVaultAuthenticationRequired(result)) {
         return vaultAuthenticationResult(result, PORTFOLIO_META);
@@ -3018,10 +3052,14 @@ export function createOpenMcpServer({
 
   // Physics, not vigilance: if the served instructions ever name a tool this
   // connector doesn't register, refuse to boot (drift register R1).
-  assertInstructionRosterParity(SERVER_INSTRUCTIONS, ALL_TOOLS);
+  assertInstructionRosterParity(instructions, ALL_TOOLS);
   finalizeOpenToolContracts(server, {
-    listedToolNames: listedToolNames ?? ((_request, extra) =>
-      OPEN_TOOL_NAMES.filter(name => !OPEN_PRIMARY_ONLY_TOOL_NAMES.includes(name) || isPrimaryToolRequest(extra))),
+    listedToolNames: listedToolNames ?? ((_request, extra) => {
+      // Each session lists the tools of the sign-in it used: Account sessions
+      // see dexter_account, Vault sessions keep the dexter_wallet tools.
+      return openToolNamesForRail(accountRailSessionId(extra) ? OAUTH_RAIL_ACCOUNT : 'vault')
+        .filter(name => !OPEN_PRIMARY_ONLY_TOOL_NAMES.includes(name) || isPrimaryToolRequest(extra));
+    }),
   });
 
   return server;
@@ -4239,7 +4277,10 @@ const httpServer = http.createServer({ keepAliveTimeout: 60_000 }, async (req, r
         sessionRef: () => logRef(provisionalSessionId),
         logEvent: (event) => console.log('[open-mcp] request correlation', JSON.stringify(event)),
       });
-      const mcpServer = createOpenMcpServer({ requestCorrelation });
+      const mcpServer = createOpenMcpServer({
+        requestCorrelation,
+        rail: oauthRailOf(sessionMeta.get(provisionalSessionId)) === OAUTH_RAIL_ACCOUNT ? OAUTH_RAIL_ACCOUNT : 'vault',
+      });
       await mcpServer.connect(transport);
       requestCorrelation.attachTransport(transport);
       await transport.handleRequest(req, res, initialParsedBody);

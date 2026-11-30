@@ -22,6 +22,7 @@ const EXPECTED_TOOLS = [
   'x402_access',
   'dexter_wallet',
   'dexter_wallet_portfolio',
+  'dexter_account',
   'dexter_report_work',
   'dexter_prepare_asset_action',
   'dexter_execute_asset_action',
@@ -158,7 +159,8 @@ test('generated runtime instructions put the complete safety boundary first', ()
 test('generated runtime instructions route the complete sixteen-tool product', () => {
   const runtime = buildOpenServerInstructions();
 
-  assert.deepEqual(mentionedOpenDexterTools(runtime), [...EXPECTED_TOOLS].sort());
+  // Vault sessions don't list the Account's dexter_account.
+  assert.deepEqual(mentionedOpenDexterTools(runtime), EXPECTED_TOOLS.filter((name) => name !== 'dexter_account').sort());
   assert.match(runtime, /Set up, connect, sign in to, authenticate, authorize,[\s\S]*native OpenDexter authorization[\s\S]*dexter_wallet/);
   assert.match(runtime, /Wallet presence, balance, cash, readiness, deposit address,[\s\S]*dexter_wallet/);
   assert.match(runtime, /What's in my wallet\?[\s\S]*dexter_wallet, then dexter_wallet_portfolio/);
@@ -302,4 +304,19 @@ test('generated runtime instructions contain one coherent hosted contract withou
   );
   assert.doesNotMatch(runtime, /\b(?:setup|enroll) link\b|\brelay(?:ing|ed|s)?\b/i);
   assert.equal(buildOpenServerInstructions(), runtime);
+});
+
+test('Account sessions get instructions for exactly the tools they list, with no Wallet references', async () => {
+  const { OPEN_TOOL_NAMES, OPEN_VAULT_SESSION_ONLY_TOOL_NAMES } = await import('../lib/open-tool-contracts.mjs');
+  const account = buildOpenServerInstructions({ rail: 'account' });
+  const listed = OPEN_TOOL_NAMES.filter((name) => !OPEN_VAULT_SESSION_ONLY_TOOL_NAMES.includes(name));
+  assert.deepEqual(mentionedOpenDexterTools(account), [...listed].sort());
+  assert.doesNotMatch(account, /Dexter Wallet|dexter\.cash\/wallet|dexter_wallet|passkey vault|\bVault\b/);
+  assert.match(account, /approved this agent's connection with a passkey/);
+  assert.match(account, /call dexter_account to verify the connection/);
+  assert.match(account, /permission_payee_mismatch/);
+  assert.match(account, /consentUrl on dexter\.cash/);
+  // Present tense only: nothing about what this connection can't do yet.
+  assert.doesNotMatch(account, /not available|yet\b|coming soon/i);
+  assert.equal(buildOpenServerInstructions({ rail: 'vault' }), buildOpenServerInstructions());
 });

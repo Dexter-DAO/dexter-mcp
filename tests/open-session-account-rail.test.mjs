@@ -43,3 +43,12 @@ test('agent connection binding is separate from the legacy account JWT flag', ()
   assert.throws(() => markAgentConnectionBound(meta, { connectionId: 'aac_short', status: 'bound' }), /invalid_agent_connection/);
   assert.throws(() => markAgentConnectionBound(meta, { connectionId: CONN, status: 'revoked' }), /invalid_agent_connection_status/);
 });
+
+test('each session lists the tools of its sign-in', async () => {
+  const { openToolNamesForRail, OPEN_TOOL_NAMES } = await import('../lib/open-tool-contracts.mjs');
+  const account = openToolNamesForRail('account');
+  const vault = openToolNamesForRail('vault');
+  assert.deepEqual(account, ['indexter_discover', 'indexter_search', 'x402_mcp_tools', 'x402_check', 'x402_fetch', 'x402_status', 'x402_access', 'dexter_account']);
+  assert.equal(vault.includes('dexter_account'), false);
+  assert.deepEqual(vault, OPEN_TOOL_NAMES.filter((name) => name !== 'dexter_account'));
+});
