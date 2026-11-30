@@ -12,11 +12,11 @@ import {
 
 const ROOT = new URL('../', import.meta.url);
 
-test('dexter_wallet_portfolio remains model-visible in the 17-tool server roster', () => {
-  assert.equal(OPEN_TOOL_NAMES.length, 17);
+test('dexter_wallet_portfolio remains model-visible in the 18-tool server roster', () => {
+  assert.equal(OPEN_TOOL_NAMES.length, 18);
   assert.equal(
     OPEN_TOOL_NAMES.filter((name) => OPEN_TOOL_CONTRACTS[name].visibility.includes('model')).length,
-    16,
+    18,
   );
   assert.equal(OPEN_TOOL_NAMES.includes('dexter_wallet_portfolio'), true);
   assert.deepEqual(OPEN_TOOL_SECURITY_SCHEMES.dexter_wallet_portfolio, [

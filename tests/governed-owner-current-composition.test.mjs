@@ -67,7 +67,7 @@ async function hosted(t) {
   t.after(async () => { await client.close(); await server.close(); });
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
   const listed = (await client.listTools()).tools;
-  assert.equal(listed.length, 17);
+  assert.equal(listed.length, 18);
   assert.ok(listed.some(tool => tool.name === 'dexter_report_work'));
   const validators = new Map();
   for (const [, name] of publicOperations) {
@@ -86,7 +86,7 @@ async function hosted(t) {
     assert.deepEqual(body, original);
     const validation = validators.get(name)(result.structuredContent);
     assert.equal(validation.valid, true, validation.errorMessage);
-    assert.deepEqual(result.structuredContent.presentation, JSON.parse(result.content[0].text));
+    assert.ok(typeof result.content[0].text === 'string' && result.content[0].text.length > 0); // text-only hosts get prose (lib/open-result-text.mjs)
     return result;
   };
 }

@@ -52,7 +52,8 @@ test('canonical OAuth verifies before session lookup and preserves identity on m
   );
   assert.match(seedFunction, /const seedBody = await res\.json\(\)/);
   assert.match(seedFunction, /userHandle !== identity\.subject/);
-  assert.match(seedFunction, /return \{ ok: false, transient: true, reason: 'malformed_success' \}/);
+  // d76fa60 routes the result through finish(); a malformed success still answers transient.
+  assert.match(seedFunction, /return finish\(\s*\{ ok: false, transient: true, reason: 'malformed_success' \},\s*'malformed_success',?\s*\)/);
 });
 
 test('legacy link sessions pin digest and handle, then rebind the same session per request', () => {

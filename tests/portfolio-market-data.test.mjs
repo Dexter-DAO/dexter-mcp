@@ -142,8 +142,8 @@ test('defined context survives validation, public schema, text and SDK response 
   const envelope = await client.callTool({ name: 'dexter_wallet_portfolio', arguments: {} });
   assert.notEqual(envelope.isError, true);
   const shown = envelope.structuredContent.portfolio;
-  const text = JSON.parse(envelope.content[0].text);
-  for (const projection of [shown, text]) {
+  assert.ok(envelope.content[0].text.length > 0); // prose for text-only hosts
+  for (const projection of [shown]) {
     assert.deepEqual(projection.enrichment, input.enrichment);
     for (const [index, holding] of input.holdings.entries()) {
       assert.deepEqual(projection.holdings[index].marketContext, holding.marketContext);
