@@ -45,6 +45,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 import { extractMcpSessionId } from './lib/mcp-session-id.mjs';
 import { readOAuthSeedTimeoutMs } from './lib/open-oauth-seed-budget.mjs';
+import { bindAccountSession } from './lib/account-session-bind.mjs';
 import { createOpenRequestCorrelation } from './lib/open-request-correlation.mjs';
 import {
   DEXTER_WALLET_WIDGET_URIS,
@@ -3097,6 +3098,33 @@ function bindingUserHandle(body) {
     : null;
 }
 
+// Dexter Account rail (scope account.payments): bind the session to the agent
+// connection through SERVERS' session-bind route. Off unless
+// ACCOUNT_AGENT_SENDS_ENABLED=1, matching dexter-api; until then Account tokens
+// are re-challenged rather than half-served. needs-approval still lets the
+// session through: dexter-api answers each payment intent with the approval
+// state for this mcp_session_id.
+const ACCOUNT_RAIL_ENABLED = process.env.ACCOUNT_AGENT_SENDS_ENABLED === '1';
+async function seedSessionAuthorization(token, payload, identity, sessionId) {
+  if (identity?.rail !== 'account') return seedOAuthVaultBinding(token, payload, identity, sessionId);
+  if (!ACCOUNT_RAIL_ENABLED) return { ok: false, transient: false, reason: 'account_rail_disabled' };
+  const startedAt = performance.now();
+  let result;
+  try {
+    result = await bindAccountSession({ token, sessionId, secret: INTERNAL_HMAC_SECRET, timeoutMs: OAUTH_SEED_TIMEOUT_MS });
+  } catch (error) {
+    result = { ok: false, transient: true, reason: error?.name === 'TimeoutError' ? 'timeout' : 'request_failed' };
+  }
+  const diagnostic = JSON.stringify({
+    at: new Date().toISOString(), sessionRef: logRef(sessionId), rail: 'account',
+    outcome: result.ok ? result.status : result.reason, transient: result.ok ? undefined : result.transient,
+    elapsedMs: Math.ceil(performance.now() - startedAt), budgetMs: OAUTH_SEED_TIMEOUT_MS,
+  });
+  if (result.ok) console.log(`[open-mcp] account-session-bind ${diagnostic}`);
+  else console.warn(`[open-mcp] account-session-bind ${diagnostic}`);
+  return result.ok ? { ok: true, rail: 'account', status: result.status, connectionId: result.connectionId } : result;
+}
+
 async function seedOAuthVaultBinding(token, payload, identity, sessionId) {
   const startedAt = performance.now();
   const attemptRef = randomUUID();
@@ -3884,7 +3912,7 @@ const httpServer = http.createServer({ keepAliveTimeout: 60_000 }, async (req, r
       if (identityStatus === 'unpinned') {
         pinSessionOAuthIdentity(requestSessionId, verification.identity);
       }
-      const seedResult = await seedOAuthVaultBinding(
+      const seedResult = await seedSessionAuthorization(
         bearer,
         verification.payload,
         verification.identity,
@@ -4072,7 +4100,7 @@ const httpServer = http.createServer({ keepAliveTimeout: 60_000 }, async (req, r
         provisionalSessionId,
         oauthAuthorization.verification.identity,
       );
-      const seedResult = await seedOAuthVaultBinding(
+      const seedResult = await seedSessionAuthorization(
         oauthAuthorization.bearer,
         oauthAuthorization.verification.payload,
         oauthAuthorization.verification.identity,
