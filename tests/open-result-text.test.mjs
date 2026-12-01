@@ -80,6 +80,14 @@ const cases = {
   x402_access: [buildHostedCheckToolResult(checked), ['25', '0.000025', saved.savedResponse.intentId]],
   x402_fetch: [envelope(purchase), ['0.01 USDC', 'finalized', 'dexter-native-customer-20260917d']],
   x402_status: [envelope(purchase), ['0.01 USDC', 'finalized', 'dexter-native-customer-20260917d']],
+  dexter_account: [(() => {
+    const data = { ok: true, mode: 'account', message: 'This agent has an active Dexter Account permission.', runtimeAuthority: {
+      namespace: 'opendexter-runtime-authority/v1', runtimeSource: 'account', status: 'active', active: true,
+      perPaymentAtomic: '30000', periodRemainingAtomic: '90000', totalRemainingAtomic: '250000', operationsRemaining: '12',
+      payee: 'FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT', asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', expiresAt: '1796077295', reasons: [], manageUrl: null,
+    } };
+    return { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data };
+  })(), ['active', '30000', 'FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT']],
   dexter_wallet: [buildAnonVaultToolResult(wallet), ['42.25 USDC', wallet.address, '-0.001 USDC', '2026-07-25T10:20:00.000Z', 'finalized', 'cash_available']],
   dexter_wallet_portfolio: [portfolioEnvelope(stockRegistry), ['Portfolio total: $100', 'SpaceX (SPCX; stock): 1; value $100', '2026-09-24T00:00:00.000Z']],
   dexter_find_assets: [envelope(assets), ['SpaceX', 'SPCX', asset.mint]],

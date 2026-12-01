@@ -52,3 +52,23 @@ test('each session lists the tools of its sign-in', async () => {
   assert.equal(vault.includes('dexter_account'), false);
   assert.deepEqual(vault, OPEN_TOOL_NAMES.filter((name) => name !== 'dexter_account'));
 });
+
+test('a call outside the session roster is refused before its handler runs', async () => {
+  const { installOpenToolContracts, openToolNamesForRail } = await import('../lib/open-tool-contracts.mjs');
+  const { registerOpenTool } = await import('../lib/open-tool-auth.mjs');
+  const calls = {};
+  let ran = 0;
+  const server = { registerTool(name, _config, handler) { calls[name] = handler; return {}; } };
+  installOpenToolContracts(server, { sessionToolNames: (extra) => openToolNamesForRail(extra?.rail) });
+  const ok = { content: [{ type: 'text', text: '{}' }], structuredContent: {} };
+  registerOpenTool(server, 'dexter_wallet', { inputSchema: {} }, async () => { ran += 1; return ok; });
+  registerOpenTool(server, 'dexter_account', { inputSchema: {} }, async () => { ran += 1; return ok; });
+  const walletOnAccount = await calls.dexter_wallet({}, { rail: 'account' });
+  assert.equal(walletOnAccount.isError, true);
+  assert.equal(walletOnAccount.structuredContent.error, 'tool_not_available_for_this_sign_in');
+  const accountOnVault = await calls.dexter_account({}, { rail: 'vault' });
+  assert.equal(accountOnVault.structuredContent.error, 'tool_not_available_for_this_sign_in');
+  assert.equal(ran, 0);
+  await calls.dexter_account({}, { rail: 'account' });
+  assert.equal(ran, 1);
+});

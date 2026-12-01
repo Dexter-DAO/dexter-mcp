@@ -1827,17 +1827,6 @@ async function readEarningRatePct() {
 // The manage page is ACCOUNT FRONT END's /account/agents/{connectionId}; it
 // stays null until that page is live, so no link ever points at a page that
 // cannot revoke.
-function accountSessionToolMoved(tool, replacement, meta) {
-  const data = {
-    ok: false,
-    error: 'tool_not_available_for_account',
-    message: replacement
-      ? `${tool} reads the old Dexter Wallet. This session uses a Dexter Account; call ${replacement} instead.`
-      : `${tool} reads the old Dexter Wallet and is not available for a Dexter Account session yet.`,
-  };
-  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data, isError: true, _meta: meta };
-}
-
 function accountRailSessionId(extra) {
   const sessionId = extra ? extractMcpSessionId(extra) : null;
   const meta = sessionId ? sessionMeta.get(sessionId) : null;
@@ -2449,7 +2438,10 @@ export function createOpenMcpServer({
     instructions,
   });
   requestCorrelation?.observeServer(server.server);
-  installOpenToolContracts(server);
+  // Calls are held to the same per-sign-in roster that tools/list shows.
+  installOpenToolContracts(server, {
+    sessionToolNames: (extra) => openToolNamesForRail(accountRailSessionId(extra) ? OAUTH_RAIL_ACCOUNT : 'vault'),
+  });
 
   // ─── Self-contained hosted skill-file resources ────────────────────────────
 
@@ -2929,9 +2921,6 @@ export function createOpenMcpServer({
     _meta: WALLET_META,
   }, async (args, extra) => {
     try {
-      // An Account session lists dexter_account instead; this Vault tool
-      // never answers for it (no alias outlives the thing it names).
-      if (accountRailSessionId(extra)) return accountSessionToolMoved('dexter_wallet', 'dexter_account', WALLET_META);
       const result = await x402Wallet(args, extra);
       const { publicResult, meta } = projectWalletResultForModel(
         result,
@@ -2948,24 +2937,6 @@ export function createOpenMcpServer({
     }
   });
 
-  registerOpenTool(server, 'dexter_account', {
-    title: 'Dexter Account',
-    description: 'Read what this agent may spend from the Dexter Account that approved it: the live permission, its limits, the one payee it allows, and its expiry. Makes no payment and changes nothing.',
-    inputSchema: {},
-    annotations: { readOnlyHint: true },
-  }, async (_args, extra) => {
-    const sessionId = accountRailSessionId(extra);
-    const data = sessionId
-      ? await accountWalletResult(sessionId)
-      : {
-        ok: false,
-        mode: 'account',
-        runtimeAuthority: projectAccountAuthority(null),
-        message: 'This session is not signed in with a Dexter Account.',
-      };
-    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data };
-  });
-
   registerOpenTool(server, 'dexter_wallet_portfolio', {
     title: 'Dexter Wallet Portfolio',
     description:
@@ -2975,7 +2946,6 @@ export function createOpenMcpServer({
     _meta: PORTFOLIO_META,
   }, async (args, extra) => {
     try {
-      if (accountRailSessionId(extra)) return accountSessionToolMoved('dexter_wallet_portfolio', null, PORTFOLIO_META);
       const { _portfolioCard, ...result } = await dexterPortfolio(args, extra);
       if (isVaultAuthenticationRequired(result)) {
         return vaultAuthenticationResult(result, PORTFOLIO_META);
@@ -2999,6 +2969,24 @@ export function createOpenMcpServer({
 
   registerOpenTool(server, ASSET_SEARCH_TOOL, { inputSchema: ASSET_SEARCH_INPUT_SCHEMA },
     args => assetSearchTool(args));
+
+  registerOpenTool(server, 'dexter_account', {
+    title: 'Dexter Account',
+    description: 'Read what this agent may spend from the Dexter Account that approved it: the live permission, its limits, the one payee it allows, and its expiry. Makes no payment and changes nothing.',
+    inputSchema: {},
+    annotations: { readOnlyHint: true },
+  }, async (_args, extra) => {
+    const sessionId = accountRailSessionId(extra);
+    const data = sessionId
+      ? await accountWalletResult(sessionId)
+      : {
+        ok: false,
+        mode: 'account',
+        runtimeAuthority: projectAccountAuthority(null),
+        message: 'This session is not signed in with a Dexter Account.',
+      };
+    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data };
+  });
 
   registerOpenTool(server, AGENT_WORK_REPORT_TOOL_NAME, {
     inputSchema: AGENT_WORK_REPORT_INPUT_SCHEMA,

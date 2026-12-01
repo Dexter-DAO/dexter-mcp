@@ -13,7 +13,7 @@ import {
   exportJWK,
   generateKeyPair,
 } from 'jose';
-import { OPEN_TOOL_NAMES } from '../lib/open-tool-contracts.mjs';
+import { OPEN_TOOL_NAMES, openToolNamesForRail } from '../lib/open-tool-contracts.mjs';
 import { dynamicStockV2Fixture } from './fixtures/governed-stock-v2.fixtures.mjs';
 import {
   OPEN_MCP_PRM,
@@ -22,7 +22,9 @@ import {
   buildVaultWwwAuthenticate,
 } from '../lib/open-tool-auth.mjs';
 
-const PUBLIC_TOOL_NAMES = OPEN_TOOL_NAMES.filter(name => name !== 'dexter_trade');
+// These sessions sign in on the Vault rail, which never lists dexter_account.
+const VAULT_SESSION_TOOL_NAMES = openToolNamesForRail('vault');
+const PUBLIC_TOOL_NAMES = VAULT_SESSION_TOOL_NAMES.filter(name => name !== 'dexter_trade');
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ENTRYPOINT = fileURLToPath(new URL('../open-mcp-server.mjs', import.meta.url));
@@ -1230,7 +1232,7 @@ test('dexter_trade is Primary-only and preserves route answers through the HTTP 
   };
   const primary = await connect(primaryToken);
   const ordinary = await connect(ordinaryToken);
-  assert.deepEqual((await primary.listTools()).tools.map(tool => tool.name), OPEN_TOOL_NAMES);
+  assert.deepEqual((await primary.listTools()).tools.map(tool => tool.name), VAULT_SESSION_TOOL_NAMES);
   assert.deepEqual((await ordinary.listTools()).tools.map(tool => tool.name), PUBLIC_TOOL_NAMES);
   const args = { operationId: 'trade-http-0001', action: 'buy', companyQuery: 'Apple', amountAtomic: '1000000' };
   const request = () => ({ name: 'dexter_trade', arguments: args,
