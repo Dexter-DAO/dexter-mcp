@@ -119,7 +119,7 @@ test('retired URL compatibility runs only inside an authorized established sessi
     authBoundary,
   );
   const establishedOAuthSeed = serverSource.indexOf(
-    'const seedResult = await seedOAuthVaultBinding(',
+    'const seedResult = await seedSessionAuthorization(',
     sessionLookup,
   );
   const establishedPost = serverSource.indexOf(

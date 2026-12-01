@@ -39,12 +39,12 @@ test('canonical OAuth verifies before session lookup and preserves identity on m
   );
   assert.match(
     requestBoundary,
-    /seedOAuthVaultBinding\([\s\S]*?verification\.identity,[\s\S]*?requestSessionId/,
+    /seedSessionAuthorization\([\s\S]*?verification\.identity,[\s\S]*?requestSessionId/,
   );
   assert.match(requestBoundary, /writeOAuthSeedFailure\(res, seedResult\)/);
   assert.ok(
     requestBoundary.indexOf('pinSessionOAuthIdentity')
-      < requestBoundary.indexOf('seedOAuthVaultBinding'),
+      < requestBoundary.indexOf('seedSessionAuthorization'),
   );
   const seedFunction = serverSource.slice(
     serverSource.indexOf('async function seedOAuthVaultBinding'),

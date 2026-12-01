@@ -1,0 +1,885 @@
+{
+  "schema": "dexter-api-account-x402-responses/v1",
+  "source": "src/account/__tests__/accountX402Commerce.pg.test.ts (real routes, recorded standing-grant chain, fake seller)",
+  "note": "body is the exact JSON dexter-api sent; httpStatus is its HTTP status; approval cases (needs-approval holds, CREDIT SEAT 2 one-use permission) added 2026-12-01 from the same test file",
+  "states": {
+    "check_quote": {
+      "httpStatus": 200,
+      "body": {
+        "ok": true,
+        "intentId": "9f61ecc4-9099-456c-b038-6d89fb4cb260",
+        "paymentRequired": true,
+        "amountAtomic": "30000",
+        "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+        "network": "solana:11111111111111111111111111111111",
+        "payTo": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+        "expiresAtUnixMs": 1796095978013,
+        "paymentOptions": [
+          {
+            "scheme": "exact",
+            "network": "solana:11111111111111111111111111111111",
+            "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+            "payTo": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+            "amountAtomic": "30000",
+            "expiresAt": "2026-12-01T03:32:58.013Z",
+            "smartWalletSupport": "unknown"
+          }
+        ],
+        "quote": {
+          "kind": "eligible_offers",
+          "selection": "automatic",
+          "state": "unselected"
+        },
+        "requestId": "req-x402-0001",
+        "correlationId": "4b5f2e4f-5fd3-4556-801f-e0012e72ae32"
+      }
+    },
+    "fetch_payment_unavailable": {
+      "httpStatus": 503,
+      "body": {
+        "ok": false,
+        "intentId": "df0eb0ce-bf8c-46cf-808e-76025b37c5fa",
+        "status": "prepared",
+        "reservationState": "unreserved",
+        "error": "account_payment_unavailable",
+        "reason": "sdk_partial_signature_unsupported",
+        "retryable": true,
+        "retryWithSameIntentOnly": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "30000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "requestId": null,
+        "correlationId": "e788d1cb-12c8-4c3c-9489-f3ac0f98a881"
+      }
+    },
+    "status_prepared": {
+      "httpStatus": 200,
+      "body": {
+        "ok": true,
+        "intentId": "df0eb0ce-bf8c-46cf-808e-76025b37c5fa",
+        "status": "prepared",
+        "reservationState": "unreserved",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "30000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        }
+      }
+    },
+    "fetch_over_ceiling": {
+      "httpStatus": 402,
+      "body": {
+        "ok": false,
+        "intentId": "5b4c6fbb-328a-48dc-a072-7ae46a6adc0a",
+        "amountAtomic": "30000",
+        "reservationState": "unreserved",
+        "error": "amount_exceeds_approved_ceiling",
+        "reason": "over_ceiling",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "30000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "requestId": null,
+        "correlationId": "58ae950f-f055-479e-9010-d425d5e67125"
+      }
+    },
+    "check_payee_mismatch": {
+      "httpStatus": 402,
+      "body": {
+        "ok": false,
+        "status": "check_refused",
+        "paymentRequired": true,
+        "paymentDispatched": false,
+        "providerDispatched": true,
+        "checkRequestId": "req-x402-payee",
+        "requiresPayment": true,
+        "error": "permission_payee_mismatch",
+        "reason": "permission_payee_mismatch",
+        "replacementAllowed": true,
+        "retryable": false,
+        "nextAction": {
+          "kind": "grant",
+          "url": "https://dexter.cash/account/agents/new?request_id=req-x402-payee"
+        },
+        "detail": {
+          "permittedPayee": {
+            "address": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+            "name": null
+          }
+        },
+        "requestId": "req-x402-payee",
+        "correlationId": "e30df11c-0998-4cc1-a289-3870eb0d6283"
+      }
+    },
+    "check_malformed_payment_option": {
+      "httpStatus": 402,
+      "body": {
+        "ok": false,
+        "status": "check_refused",
+        "paymentRequired": true,
+        "paymentDispatched": false,
+        "providerDispatched": true,
+        "checkRequestId": "req-x402-garbage",
+        "requiresPayment": true,
+        "error": "malformed_payment_option",
+        "reason": "malformed_payment_option",
+        "replacementAllowed": true,
+        "retryable": false,
+        "requestId": "req-x402-garbage",
+        "correlationId": "33c5c7ae-ea5d-4614-8428-9824bea3d23b"
+      }
+    },
+    "check_per_payment_limit": {
+      "httpStatus": 403,
+      "body": {
+        "ok": false,
+        "intentId": "6fe474ce-7069-4767-8940-1192a54eac8a",
+        "status": "authorization_required",
+        "paymentDispatched": false,
+        "checkRequestId": "req-x402-limit",
+        "message": "This payment of $0.04 is over your $0.03 per-payment limit. Approve it or raise the limit.",
+        "reservationState": "unreserved",
+        "error": "authorization_required",
+        "reason": "per_payment_limit",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "authorizationRequired": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "40000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "consentUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_42f4bf40fa25e6920d4aa63871cdaa80",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_42f4bf40fa25e6920d4aa63871cdaa80"
+        },
+        "approvalId": "aap_42f4bf40fa25e6920d4aa63871cdaa80",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_42f4bf40fa25e6920d4aa63871cdaa80",
+        "requestId": "req-x402-limit",
+        "correlationId": "9da40107-6162-4650-ad94-ba1a80ce0089"
+      }
+    },
+    "check_budget_exhausted": {
+      "httpStatus": 403,
+      "body": {
+        "ok": false,
+        "intentId": "a72b63ed-734d-4820-9c5d-288baa89d943",
+        "status": "authorization_required",
+        "paymentDispatched": false,
+        "checkRequestId": "req-x402-budget",
+        "message": "This agent's budget is used up. Approve more to continue.",
+        "reservationState": "unreserved",
+        "error": "authorization_required",
+        "reason": "budget_exhausted",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "authorizationRequired": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "30000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "consentUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_dee4afe8304b2c57fa849cbc1d7ba4be",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_dee4afe8304b2c57fa849cbc1d7ba4be"
+        },
+        "approvalId": "aap_dee4afe8304b2c57fa849cbc1d7ba4be",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_dee4afe8304b2c57fa849cbc1d7ba4be",
+        "requestId": "req-x402-budget",
+        "correlationId": "15f5afa2-bf97-4911-81de-fa40dc48d440"
+      }
+    },
+    "check_minimum_interval": {
+      "httpStatus": 429,
+      "body": {
+        "ok": false,
+        "status": "check_refused",
+        "paymentRequired": true,
+        "paymentDispatched": false,
+        "providerDispatched": true,
+        "checkRequestId": "req-x402-interval",
+        "requiresPayment": true,
+        "error": "minimum_interval",
+        "reason": "minimum-interval",
+        "retryAfterMs": 10000,
+        "replacementAllowed": true,
+        "retryable": true,
+        "requestId": "req-x402-interval",
+        "correlationId": "ca8cd925-20df-4f2b-85f0-01759db08bb0"
+      }
+    },
+    "check_owner_generation_changed": {
+      "httpStatus": 403,
+      "body": {
+        "ok": false,
+        "status": "authorization_required",
+        "paymentDispatched": false,
+        "checkRequestId": "req-x402-generation-2",
+        "message": "Your Dexter Account's sign-in changed, so this agent needs your approval again before it can pay.",
+        "reservationState": "unreserved",
+        "error": "authorization_required",
+        "reason": "owner-generation-changed",
+        "retryable": false,
+        "retryWithSameIntentOnly": false,
+        "authorizationRequired": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "fundsMoved": false
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "consentUrl": "https://dexter.cash/account/agents/new?request_id=req-x402-generation-2",
+        "nextAction": {
+          "kind": "grant",
+          "url": "https://dexter.cash/account/agents/new?request_id=req-x402-generation-2"
+        },
+        "requestId": "req-x402-generation-2",
+        "correlationId": "a30a2f3f-9abe-41bb-a3ce-06cef8415701"
+      }
+    },
+    "fetch_owner_generation_changed": {
+      "httpStatus": 403,
+      "body": {
+        "ok": false,
+        "intentId": "848a65e9-8fb0-405c-a60e-209439b623fe",
+        "status": "authorization_required",
+        "message": "Your Dexter Account's sign-in changed, so this agent needs your approval again before it can pay.",
+        "reservationState": "unreserved",
+        "error": "authorization_required",
+        "reason": "owner-generation-changed",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "authorizationRequired": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "30000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "consentUrl": "https://dexter.cash/account/agents/new?request_id=848a65e9-8fb0-405c-a60e-209439b623fe",
+        "nextAction": {
+          "kind": "grant",
+          "url": "https://dexter.cash/account/agents/new?request_id=848a65e9-8fb0-405c-a60e-209439b623fe"
+        },
+        "requestId": null,
+        "correlationId": "c303788d-81a5-441a-8940-af431a579aef"
+      }
+    },
+    "check_authorization_required_connection_inactive": {
+      "httpStatus": 403,
+      "body": {
+        "ok": false,
+        "status": "authorization_required",
+        "paymentDispatched": false,
+        "checkRequestId": "req-x402-revoked",
+        "message": "This agent's connection to your Dexter Account isn't active. Approve it again to continue.",
+        "reservationState": "unreserved",
+        "error": "authorization_required",
+        "reason": "agent_connection_inactive",
+        "retryable": false,
+        "retryWithSameIntentOnly": false,
+        "authorizationRequired": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "fundsMoved": false
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "consentUrl": "https://dexter.cash/account/agents/new?request_id=req-x402-revoked",
+        "nextAction": {
+          "kind": "grant",
+          "url": "https://dexter.cash/account/agents/new?request_id=req-x402-revoked"
+        },
+        "requestId": "req-x402-revoked",
+        "correlationId": "4378c133-5e03-46bf-a650-0b01afa57327"
+      }
+    },
+    "fetch_authorization_required_connection_inactive": {
+      "httpStatus": 403,
+      "body": {
+        "ok": false,
+        "intentId": "7dd328a3-d3e8-47be-b3d6-6cb85df02596",
+        "status": "authorization_required",
+        "message": "This agent's connection to your Dexter Account isn't active. Approve it again to continue.",
+        "reservationState": "unreserved",
+        "error": "authorization_required",
+        "reason": "agent_connection_inactive",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "authorizationRequired": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "fundsMoved": false
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "consentUrl": "https://dexter.cash/account/agents/new?request_id=7dd328a3-d3e8-47be-b3d6-6cb85df02596",
+        "nextAction": {
+          "kind": "grant",
+          "url": "https://dexter.cash/account/agents/new?request_id=7dd328a3-d3e8-47be-b3d6-6cb85df02596"
+        },
+        "requestId": null,
+        "correlationId": "9ab8b5c6-d33e-4c05-8500-b9f7b6eec2d2"
+      }
+    },
+    "check_needs_approval_per_payment_limit": {
+      "httpStatus": 403,
+      "body": {
+        "ok": false,
+        "intentId": "c2f1c6b5-9a2a-4668-aa1a-aa6415002249",
+        "status": "authorization_required",
+        "paymentDispatched": false,
+        "checkRequestId": "req-x402-hold",
+        "message": "This payment of $0.04 is over your $0.03 per-payment limit. Approve it or raise the limit.",
+        "reservationState": "unreserved",
+        "error": "authorization_required",
+        "reason": "per_payment_limit",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "authorizationRequired": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "40000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "consentUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_33acc1a28697672f86f09bfed48a4bfc",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_33acc1a28697672f86f09bfed48a4bfc"
+        },
+        "approvalId": "aap_33acc1a28697672f86f09bfed48a4bfc",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_33acc1a28697672f86f09bfed48a4bfc",
+        "requestId": "req-x402-hold",
+        "correlationId": "bcdac532-9fe8-48f8-99d4-3f628934542a"
+      }
+    },
+    "fetch_needs_approval_waiting": {
+      "httpStatus": 403,
+      "body": {
+        "ok": false,
+        "intentId": "c2f1c6b5-9a2a-4668-aa1a-aa6415002249",
+        "status": "authorization_required",
+        "paymentDispatched": false,
+        "checkRequestId": "req-x402-hold",
+        "message": "This payment of $0.04 is over your $0.03 per-payment limit. Approve it or raise the limit.",
+        "reservationState": "unreserved",
+        "error": "authorization_required",
+        "reason": "per_payment_limit",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "authorizationRequired": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "40000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "consentUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_33acc1a28697672f86f09bfed48a4bfc",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_33acc1a28697672f86f09bfed48a4bfc"
+        },
+        "approvalId": "aap_33acc1a28697672f86f09bfed48a4bfc",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_33acc1a28697672f86f09bfed48a4bfc",
+        "requestId": null,
+        "correlationId": "35468e7d-9540-4b78-95a2-658f7070cb9c"
+      }
+    },
+    "fetch_owner_declined": {
+      "httpStatus": 402,
+      "body": {
+        "ok": false,
+        "intentId": "8d11849e-7109-4426-81ea-a56868f21cb1",
+        "status": "refused",
+        "paymentDispatched": false,
+        "checkRequestId": "req-x402-declined",
+        "message": "The owner of this Dexter Account declined this payment. Nothing was paid.",
+        "reservationState": "unreserved",
+        "error": "owner_declined",
+        "reason": "owner_declined",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "40000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "requestId": null,
+        "correlationId": "77046c04-e696-483d-b2fb-f2c9c2bd9d81"
+      }
+    },
+    "fetch_needs_approval_after_expiry": {
+      "httpStatus": 403,
+      "body": {
+        "ok": false,
+        "intentId": "317b692a-39be-4df9-9389-f158423c3d65",
+        "status": "authorization_required",
+        "paymentDispatched": false,
+        "checkRequestId": "req-x402-expired",
+        "message": "This payment of $0.04 is over your $0.03 per-payment limit. Approve it or raise the limit.",
+        "reservationState": "unreserved",
+        "error": "authorization_required",
+        "reason": "per_payment_limit",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "authorizationRequired": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "40000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "consentUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_4f6c8d512db314d67551d1400bf8ac47",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_4f6c8d512db314d67551d1400bf8ac47"
+        },
+        "approvalId": "aap_4f6c8d512db314d67551d1400bf8ac47",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_4f6c8d512db314d67551d1400bf8ac47",
+        "requestId": null,
+        "correlationId": "2b6c0900-8c6a-4494-a7f0-0fca776284a6"
+      }
+    },
+    "fetch_one_use_payment_at_final_seam": {
+      "httpStatus": 503,
+      "body": {
+        "ok": false,
+        "intentId": "0adaa6e5-2693-4210-9a37-16f3b7efced6",
+        "status": "prepared",
+        "reservationState": "unreserved",
+        "error": "account_payment_unavailable",
+        "reason": "sdk_partial_signature_unsupported",
+        "retryable": true,
+        "retryWithSameIntentOnly": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "40000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "requestId": null,
+        "correlationId": "3176ce77-2616-434e-aa23-026e833f7f1c"
+      }
+    },
+    "check_one_use_payment_requoted": {
+      "httpStatus": 200,
+      "body": {
+        "ok": true,
+        "intentId": "cf414a1d-e10f-41c3-a5ad-d98d8690e93f",
+        "paymentRequired": true,
+        "amountAtomic": "35000",
+        "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+        "network": "solana:11111111111111111111111111111111",
+        "payTo": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+        "expiresAtUnixMs": 1796095981907,
+        "paymentOptions": [
+          {
+            "scheme": "exact",
+            "network": "solana:11111111111111111111111111111111",
+            "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+            "payTo": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+            "amountAtomic": "35000",
+            "expiresAt": "2026-12-01T03:33:01.907Z",
+            "smartWalletSupport": "unknown"
+          }
+        ],
+        "quote": {
+          "kind": "eligible_offers",
+          "selection": "automatic",
+          "state": "unselected"
+        },
+        "requestId": "req-x402-lower",
+        "correlationId": "b95c1f0a-f15a-41fd-8249-61808eb001b0"
+      }
+    },
+    "fetch_one_use_price_rose_new_ask": {
+      "httpStatus": 403,
+      "body": {
+        "ok": false,
+        "intentId": "da477070-9114-4dd4-85f8-5761235a818f",
+        "status": "authorization_required",
+        "paymentDispatched": false,
+        "checkRequestId": "req-x402-rose",
+        "message": "This payment of $0.045 is over your $0.03 per-payment limit. Approve it or raise the limit.",
+        "reservationState": "unreserved",
+        "error": "authorization_required",
+        "reason": "per_payment_limit",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "authorizationRequired": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "45000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "consentUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_4011643ad6b522c0940dc4254eabeac6",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_4011643ad6b522c0940dc4254eabeac6"
+        },
+        "approvalId": "aap_4011643ad6b522c0940dc4254eabeac6",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_4011643ad6b522c0940dc4254eabeac6",
+        "requestId": null,
+        "correlationId": "8b6a6a35-9d5e-42d3-b9e9-4d87e8fba64d"
+      }
+    },
+    "fetch_one_use_other_payee_refused": {
+      "httpStatus": 402,
+      "body": {
+        "ok": false,
+        "intentId": "1bb2bf3f-035c-4a2e-9fc6-f49e5ea7f648",
+        "status": "refused",
+        "reservationState": "unreserved",
+        "error": "permission_payee_mismatch",
+        "reason": "permission_payee_mismatch",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "40000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "nextAction": {
+          "kind": "grant",
+          "url": "https://dexter.cash/account/agents/new?request_id=1bb2bf3f-035c-4a2e-9fc6-f49e5ea7f648"
+        },
+        "detail": {
+          "permittedPayee": {
+            "address": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+            "name": null
+          }
+        },
+        "requestId": null,
+        "correlationId": "99ef3708-3ba0-43fc-a759-6dbab67ee0e8"
+      }
+    },
+    "check_needs_approval_budget": {
+      "httpStatus": 403,
+      "body": {
+        "ok": false,
+        "intentId": "97053e1c-3b1c-4df9-affa-4987b9ae5ec9",
+        "status": "authorization_required",
+        "paymentDispatched": false,
+        "checkRequestId": "req-x402-budget-hold",
+        "message": "This agent's budget is used up. Approve more to continue.",
+        "reservationState": "unreserved",
+        "error": "authorization_required",
+        "reason": "budget_exhausted",
+        "retryable": false,
+        "retryWithSameIntentOnly": true,
+        "authorizationRequired": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "30000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "consentUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_81eb1691afa6062534d3c17bc499d135",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_81eb1691afa6062534d3c17bc499d135"
+        },
+        "approvalId": "aap_81eb1691afa6062534d3c17bc499d135",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_abababababababababababababababababababababababab/approve/aap_81eb1691afa6062534d3c17bc499d135",
+        "requestId": "req-x402-budget-hold",
+        "correlationId": "31a0726e-b71c-4e42-bd8b-c181520009e5"
+      }
+    },
+    "fetch_approved_budget_at_final_seam": {
+      "httpStatus": 503,
+      "body": {
+        "ok": false,
+        "intentId": "97053e1c-3b1c-4df9-affa-4987b9ae5ec9",
+        "status": "prepared",
+        "reservationState": "unreserved",
+        "error": "account_payment_unavailable",
+        "reason": "sdk_partial_signature_unsupported",
+        "retryable": true,
+        "retryWithSameIntentOnly": true,
+        "delivery": {
+          "state": "not_dispatched"
+        },
+        "payment": {
+          "state": "not_built",
+          "confirmed": false,
+          "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "network": "solana:11111111111111111111111111111111",
+          "currency": "USDC",
+          "fundsMoved": false,
+          "decimals": 6,
+          "amountAtomic": "30000"
+        },
+        "reconciliation": {
+          "required": false,
+          "performed": false
+        },
+        "requestId": null,
+        "correlationId": "9028102d-5e5c-42da-b374-721015f8d927"
+      }
+    },
+    "fetch_raise_pending": {
+      "httpStatus": 503,
+      "body": {
+        "ok": false,
+        "intentId": "c406d3c5-40cc-48be-9203-a332929f1c78",
+        "error": "account_payment_unavailable",
+        "reason": "raise_pending",
+        "retryable": true,
+        "retryAfterMs": 2000,
+        "retryWithSameIntentOnly": true,
+        "requestId": null,
+        "correlationId": "0e3127dd-f5fa-4fd6-9ef8-edf601ed2f05"
+      },
+      "headers": {
+        "retry-after": "2"
+      }
+    },
+    "check_raise_pending": {
+      "httpStatus": 503,
+      "body": {
+        "ok": false,
+        "checkRequestId": "req-x402-raise",
+        "error": "account_payment_unavailable",
+        "reason": "raise_pending",
+        "retryable": true,
+        "retryAfterMs": 2000,
+        "requestId": "req-x402-raise",
+        "correlationId": "7e099ba1-590e-4c8c-a180-7b98df5c0108"
+      },
+      "headers": {
+        "retry-after": "2"
+      }
+    },
+    "check_status_after_raise": {
+      "httpStatus": 200,
+      "body": {
+        "ok": true,
+        "intentId": "f3f61c69-c8f6-4ce4-a138-dfde3a122639",
+        "paymentRequired": true,
+        "amountAtomic": "30000",
+        "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+        "network": "solana:11111111111111111111111111111111",
+        "payTo": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+        "expiresAtUnixMs": 1796115537200,
+        "paymentOptions": [
+          {
+            "scheme": "exact",
+            "network": "solana:11111111111111111111111111111111",
+            "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+            "payTo": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+            "amountAtomic": "30000",
+            "expiresAt": "2026-12-01T08:58:57.200Z",
+            "smartWalletSupport": "unknown"
+          }
+        ],
+        "quote": {
+          "kind": "eligible_offers",
+          "selection": "automatic",
+          "state": "unselected"
+        },
+        "checkRequestId": "req-x402-after-raise"
+      }
+    },
+    "check_raise_pending_request_conflict": {
+      "httpStatus": 409,
+      "body": {
+        "ok": false,
+        "error": "check_request_conflict",
+        "checkRequestId": "req-x402-raise-again",
+        "retryable": false,
+        "requestId": "req-x402-raise-again",
+        "correlationId": "c8d21256-17c9-4416-a4d5-eaadc2d4754a"
+      }
+    }
+  }
+}

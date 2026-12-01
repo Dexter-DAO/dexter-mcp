@@ -365,7 +365,7 @@ test('hosted source declares one exact internal dependency train', async () => {
     [
       '@dexterai/x402-core@1.5.2',
       '@dexterai/mcp-instructions@2.4.2',
-      '@dexterai/x402-mcp-tools@0.9.4',
+      '@dexterai/x402-mcp-tools@0.9.5',
       '@dexterai/vault@0.44.4',
     ],
   );
@@ -373,7 +373,7 @@ test('hosted source declares one exact internal dependency train', async () => {
     manifest.runtimePackages.map(({ name, version }) =>
       `${name}@${version}`),
     [
-      '@dexterai/x402@6.1.0',
+      '@dexterai/x402@6.2.0',
       '@modelcontextprotocol/sdk@1.30.0',
       '@modelcontextprotocol/ext-apps@1.6.0',
       'zod@4.6.7',
@@ -397,10 +397,10 @@ test('hosted source declares one exact internal dependency train', async () => {
   );
   assert.deepEqual(manifest.repositories['opendexter-ide'], {
     remote: 'https://github.com/Dexter-DAO/opendexter-ide.git',
-    provenanceCommit: 'c143d2816c71132406bdac7c3f518072f45791ef',
+    provenanceCommit: '7b20b7a9563544ee2bc025bbfc85c99fffdfd799',
     rootWorkspaceBuild: {
       packageLockSha256:
-        'db2df9b490223536bd55db19993ee69eb352b07f16c097f0d64d22fb8f791975',
+        'b00f09ac0b81eb6db70807299181f9ef9851957b9b1679f541b4819ae56d2cd5',
       buildOrder: [
         { workspace: '@dexterai/mcp-instructions', script: 'build' },
         { workspace: '@dexterai/dextercard', script: 'build' },
@@ -415,7 +415,7 @@ test('hosted source declares one exact internal dependency train', async () => {
     ],
     [
       '@dexterai/x402-mcp-tools',
-      '7bdcc9a8c6712454c0bd1db6219d446465b77f1e72bff3a8326cc3c84b4ab7d7',
+      'fb501d280d5679833353a688fea392ab5707393f205165603bee0f5e9fc37e96',
     ],
   ]) {
     const artifact = manifest.sourcePackages.find(

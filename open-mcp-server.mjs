@@ -45,6 +45,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 import { extractMcpSessionId } from './lib/mcp-session-id.mjs';
 import { readOAuthSeedTimeoutMs } from './lib/open-oauth-seed-budget.mjs';
+import { bindAccountSession, fetchAccountAuthority, projectAccountAuthority, readAccountSession } from './lib/account-session-bind.mjs';
 import { createOpenRequestCorrelation } from './lib/open-request-correlation.mjs';
 import {
   DEXTER_WALLET_WIDGET_URIS,
@@ -112,6 +113,15 @@ import {
   buildGovernedAssetToolResult,
   buildGovernedAssetFailure,
 } from './lib/governed-asset-result.mjs';
+import {
+  ACCOUNT_HISTORY_INPUT_SCHEMA,
+  ACCOUNT_HISTORY_TOOL_NAME,
+  buildAccountGovernedFailure,
+  buildAccountGovernedToolResult,
+  normalizeAccountGovernedResult,
+} from './lib/account-governed-result.mjs';
+import { ACCOUNT_AGENT_API_PROFILE } from './lib/governed-asset-backend-profile.mjs';
+import { ACCOUNT_PORTFOLIO_TOOL_NAME, fetchAccountPortfolio } from './lib/account-portfolio.mjs';
 import { fetchSessionActivity } from './lib/session-activity.mjs';
 import { projectWalletResultForModel } from './lib/wallet-result-visibility.mjs';
 import {
@@ -150,6 +160,7 @@ import {
   OPEN_TOOL_CONTRACTS,
   OPEN_TOOL_NAMES,
   OPEN_PRIMARY_ONLY_TOOL_NAMES,
+  openToolNamesForRail,
   PROVIDER_DATA_POLICY,
   finalizeOpenToolContracts,
   installOpenToolContracts,
@@ -196,6 +207,10 @@ import {
   isAnyIdentityBound,
   isVaultBound,
   markAccountBound,
+  markAgentConnectionBound,
+  agentConnectionOf,
+  oauthRailOf,
+  OAUTH_RAIL_ACCOUNT,
   markVaultBound,
   openSessionResourceStatus,
   oauthVaultIdentityOf,
@@ -978,12 +993,42 @@ function signedInternalHeaders(value) {
   return { 'x-internal-timestamp': ts, 'x-internal-signature': sig };
 }
 
+function markSessionAgentConnection(sessionId, binding) {
+  if (!sessionId) return;
+  sessionMeta.set(sessionId, markAgentConnectionBound(sessionMeta.get(sessionId), binding));
+}
+
+// An Account-rail session (pinned at OAuth time) never consults the Vault
+// binding table: dexter-api resolves its Account from mcp_session_id through
+// SERVERS' agent-connection binding. Its durable fallback is SERVERS' own
+// session read, used only when this process lost the in-memory binding.
+async function resolveAccountIntentSession(sessionId) {
+  if (!ACCOUNT_RAIL_ENABLED) return { sessionId, authenticated: false, lookupFailed: false, rail: OAUTH_RAIL_ACCOUNT };
+  let read;
+  try {
+    read = await readAccountSession({ sessionId, secret: INTERNAL_HMAC_SECRET, timeoutMs: 2000 });
+  } catch (err) {
+    console.warn(`[open-mcp] account session read failed (${safeErrorLabel(err)})`);
+    read = { ok: false, transient: true };
+  }
+  if (read.ok) {
+    markSessionAgentConnection(sessionId, read);
+    return { sessionId, authenticated: true, lookupFailed: false, rail: OAUTH_RAIL_ACCOUNT };
+  }
+  return { sessionId, authenticated: false, lookupFailed: read.transient === true, rail: OAUTH_RAIL_ACCOUNT };
+}
+
 async function resolveIntentSession(extra) {
   const sessionId = extra ? extractMcpSessionId(extra) : null;
   if (!sessionId || !PAY_SESSION_ID_RE.test(sessionId)) {
     return { sessionId: null, authenticated: false, lookupFailed: false };
   }
-  if (isVaultBound(sessionMeta.get(sessionId))) {
+  const meta = sessionMeta.get(sessionId);
+  if (agentConnectionOf(meta)) {
+    return { sessionId, authenticated: true, lookupFailed: false, rail: OAUTH_RAIL_ACCOUNT };
+  }
+  if (oauthRailOf(meta) === OAUTH_RAIL_ACCOUNT) return resolveAccountIntentSession(sessionId);
+  if (isVaultBound(meta)) {
     return { sessionId, authenticated: true, lookupFailed: false };
   }
   const binding = await checkSessionVaultBinding(sessionId);
@@ -1788,6 +1833,31 @@ async function readEarningRatePct() {
   }
 }
 
+// The manage page is ACCOUNT FRONT END's /account/agents/{connectionId}; it
+// stays null until that page is live, so no link ever points at a page that
+// cannot revoke.
+function accountRailSessionId(extra) {
+  const sessionId = extra ? extractMcpSessionId(extra) : null;
+  const meta = sessionId ? sessionMeta.get(sessionId) : null;
+  return sessionId && (agentConnectionOf(meta) || oauthRailOf(meta) === OAUTH_RAIL_ACCOUNT) ? sessionId : null;
+}
+
+async function accountWalletResult(sessionId) {
+  const runtimeAuthority = await fetchAccountAuthority({
+    sessionId,
+    secret: GOVERNED_AGENT_ACTIONS_HMAC_SECRET,
+    timeoutMs: 5000,
+  });
+  const message = runtimeAuthority.status === 'active'
+    ? 'This agent has an active Dexter Account permission. Its limits are in runtimeAuthority; amounts are atomic units of runtimeAuthority.asset.'
+    : runtimeAuthority.status === 'not-connected'
+      ? 'This session is not connected to a Dexter Account permission yet. The next paid check returns the approval link.'
+      : runtimeAuthority.status === 'inactive'
+        ? 'This agent\'s Dexter Account permission cannot pay right now; runtimeAuthority.reasons says why. The next paid check returns the approval link when the owner needs to act.'
+        : 'The Dexter Account permission could not be read just now. Nothing about it is assumed; try again.';
+  return { ok: runtimeAuthority.status !== 'unavailable', mode: 'account', runtimeAuthority, message };
+}
+
 async function x402Wallet(args, extra) {
   // Identity = the MCP session's live vault binding, resolved server-side.
   // The old x-dexter-user-handle PHONE PATH is RETIRED (money-path ruling: a
@@ -2272,6 +2342,8 @@ async function agentWorkReport(args, extra) {
       secret: GOVERNED_AGENT_ACTIONS_HMAC_SECRET,
       input: args,
       mcpSessionId: sessionId,
+      // Each sign-in reports to its own route with the same request and binding.
+      rail: accountRailSessionId(extra) ? 'account' : 'vault',
     });
   } catch {
     result = buildAgentWorkReportLocalError({ input: args, code: 'configuration_unavailable' });
@@ -2318,6 +2390,36 @@ async function governedAssetAction(operation, args, extra) {
   return buildGovernedAssetToolResult(result, GOVERNED_ASSET_META[operation]);
 }
 
+// Dexter Account sessions: the same governed tools on the Account's routes
+// (/api/account/agent), validated against the Account's answers. Each call
+// sends exactly one request; a busy Account is returned with its retry
+// timing and never retried here.
+async function accountGovernedAction(operation, args, extra) {
+  const tool = GOVERNED_ASSET_TOOL_NAMES[operation];
+  const sessionId = accountRailSessionId(extra);
+  let result;
+  try {
+    result = await callGovernedAssetBackend({
+      apiBase: API_BASE_FALLBACK,
+      secret: GOVERNED_AGENT_ACTIONS_HMAC_SECRET,
+      operation,
+      input: args,
+      mcpSessionId: sessionId,
+      profile: ACCOUNT_AGENT_API_PROFILE,
+      normalize: normalizeAccountGovernedResult,
+      ...(operation === 'execute' ? { timeoutMs: 30_000 } : {}),
+    });
+  } catch (err) {
+    console.warn(`[${tool}] account governed call failed (${safeErrorLabel(err)})`);
+    result = buildAccountGovernedFailure({
+      operation,
+      input: args,
+      code: 'governed_backend_configuration_unavailable',
+    });
+  }
+  return buildAccountGovernedToolResult(result);
+}
+
 function isPrimaryToolRequest(extra) {
   return typeof extra?.authInfo?.extra?.primaryRunId === 'string';
 }
@@ -2358,21 +2460,31 @@ const SKILLS_ROOT = (() => {
 // advertises the retired enroll-link relay. Build through a fail-closed local
 // sanitizer and append the authoritative native-OAuth/spend boundary.
 const SERVER_INSTRUCTIONS = buildOpenServerInstructions();
+const ACCOUNT_SERVER_INSTRUCTIONS = buildOpenServerInstructions({ rail: 'account' });
 
 export function createOpenMcpServer({
   includeResources = true,
   listedToolNames,
   requestCorrelation,
+  rail = 'vault',
 } = {}) {
+  // The session's sign-in is verified and pinned before its server exists, so
+  // its instructions describe exactly the tools it lists.
+  const instructions = rail === OAUTH_RAIL_ACCOUNT ? ACCOUNT_SERVER_INSTRUCTIONS : SERVER_INSTRUCTIONS;
   assertOpenToolAuthPolicyCoverage(ALL_TOOLS);
   const server = new McpServer({
     name: SERVER_NAME,
     version: OPEN_MCP_VERSION,
   }, {
-    instructions: SERVER_INSTRUCTIONS,
+    instructions,
   });
   requestCorrelation?.observeServer(server.server);
-  installOpenToolContracts(server);
+  // Calls are held to the same per-sign-in roster that tools/list shows.
+  installOpenToolContracts(server, {
+    sessionToolNames: (extra) => openToolNamesForRail(accountRailSessionId(extra) ? OAUTH_RAIL_ACCOUNT : 'vault'),
+    // Account sessions register the governed tools with the Account's result contracts.
+    rail: rail === OAUTH_RAIL_ACCOUNT ? OAUTH_RAIL_ACCOUNT : 'vault',
+  });
 
   // ─── Self-contained hosted skill-file resources ────────────────────────────
 
@@ -2901,6 +3013,44 @@ export function createOpenMcpServer({
   registerOpenTool(server, ASSET_SEARCH_TOOL, { inputSchema: ASSET_SEARCH_INPUT_SCHEMA },
     args => assetSearchTool(args));
 
+  registerOpenTool(server, 'dexter_account', {
+    title: 'Dexter Account',
+    description: 'Read what this agent may spend from the Dexter Account that approved it: the live permission, its limits, the one payee it allows, and its expiry. Makes no payment and changes nothing.',
+    inputSchema: {},
+    annotations: { readOnlyHint: true },
+  }, async (_args, extra) => {
+    const sessionId = accountRailSessionId(extra);
+    const data = sessionId
+      ? await accountWalletResult(sessionId)
+      : {
+        ok: false,
+        mode: 'account',
+        runtimeAuthority: projectAccountAuthority(null),
+        message: 'This session is not signed in with a Dexter Account.',
+      };
+    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data };
+  });
+
+  registerOpenTool(server, ACCOUNT_PORTFOLIO_TOOL_NAME, {
+    title: 'Dexter Account Portfolio',
+    description: "Read the holdings of the Dexter Account that approved this agent, with the Account's custody records. Makes no payment and changes nothing.",
+    inputSchema: {},
+    annotations: { readOnlyHint: true },
+  }, async (_args, extra) => {
+    const sessionId = accountRailSessionId(extra);
+    const data = await fetchAccountPortfolio({ sessionId, secret: GOVERNED_AGENT_ACTIONS_HMAC_SECRET });
+    return {
+      content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
+      structuredContent: data,
+      ...(data.ok ? {} : { isError: true }),
+    };
+  });
+
+  // The Account's governed history route, under the Account's own name.
+  registerOpenTool(server, ACCOUNT_HISTORY_TOOL_NAME, {
+    inputSchema: ACCOUNT_HISTORY_INPUT_SCHEMA,
+  }, (args, extra) => accountGovernedAction('history', args, extra));
+
   registerOpenTool(server, AGENT_WORK_REPORT_TOOL_NAME, {
     inputSchema: AGENT_WORK_REPORT_INPUT_SCHEMA,
   }, agentWorkReport);
@@ -2914,10 +3064,13 @@ export function createOpenMcpServer({
     const tool = GOVERNED_ASSET_TOOL_NAMES[operation];
     registerOpenTool(server, tool, {
       inputSchema: GOVERNED_ASSET_INPUT_SCHEMAS[operation],
-      ...(GOVERNED_ASSET_META[operation]
+      // The governed widgets render the Vault's results; Account sessions read text.
+      ...(rail !== OAUTH_RAIL_ACCOUNT && GOVERNED_ASSET_META[operation]
         ? { _meta: GOVERNED_ASSET_META[operation] }
         : {}),
-    }, (args, extra) => governedAssetAction(operation, args, extra));
+    }, (args, extra) => (rail === OAUTH_RAIL_ACCOUNT
+      ? accountGovernedAction(operation, args, extra)
+      : governedAssetAction(operation, args, extra)));
   }
 
   // ─── Dextercard tools: REMOVED (owner ruling Jul 23; card-removal runbook,
@@ -2953,10 +3106,14 @@ export function createOpenMcpServer({
 
   // Physics, not vigilance: if the served instructions ever name a tool this
   // connector doesn't register, refuse to boot (drift register R1).
-  assertInstructionRosterParity(SERVER_INSTRUCTIONS, ALL_TOOLS);
+  assertInstructionRosterParity(instructions, ALL_TOOLS);
   finalizeOpenToolContracts(server, {
-    listedToolNames: listedToolNames ?? ((_request, extra) =>
-      OPEN_TOOL_NAMES.filter(name => !OPEN_PRIMARY_ONLY_TOOL_NAMES.includes(name) || isPrimaryToolRequest(extra))),
+    listedToolNames: listedToolNames ?? ((_request, extra) => {
+      // Each session lists the tools of the sign-in it used: Account sessions
+      // see dexter_account, Vault sessions keep the dexter_wallet tools.
+      return openToolNamesForRail(accountRailSessionId(extra) ? OAUTH_RAIL_ACCOUNT : 'vault')
+        .filter(name => !OPEN_PRIMARY_ONLY_TOOL_NAMES.includes(name) || isPrimaryToolRequest(extra));
+    }),
   });
 
   return server;
@@ -3095,6 +3252,35 @@ function bindingUserHandle(body) {
   return typeof value === 'string' && value.length > 0 && value.length <= 512
     ? value
     : null;
+}
+
+// Dexter Account rail (scope account.payments): bind the session to the agent
+// connection through SERVERS' session-bind route. Off unless
+// ACCOUNT_AGENT_SENDS_ENABLED=1, matching dexter-api; until then Account tokens
+// are re-challenged rather than half-served. needs-approval still lets the
+// session through: dexter-api answers each payment intent with the approval
+// state for this mcp_session_id.
+const ACCOUNT_RAIL_ENABLED = process.env.ACCOUNT_AGENT_SENDS_ENABLED === '1';
+async function seedSessionAuthorization(token, payload, identity, sessionId) {
+  if (identity?.rail !== 'account') return seedOAuthVaultBinding(token, payload, identity, sessionId);
+  if (!ACCOUNT_RAIL_ENABLED) return { ok: false, transient: false, reason: 'account_rail_disabled' };
+  const startedAt = performance.now();
+  let result;
+  try {
+    result = await bindAccountSession({ token, sessionId, secret: INTERNAL_HMAC_SECRET, timeoutMs: OAUTH_SEED_TIMEOUT_MS });
+  } catch (error) {
+    result = { ok: false, transient: true, reason: error?.name === 'TimeoutError' ? 'timeout' : 'request_failed' };
+  }
+  const diagnostic = JSON.stringify({
+    at: new Date().toISOString(), sessionRef: logRef(sessionId), rail: 'account',
+    outcome: result.ok ? result.status : result.reason, transient: result.ok ? undefined : result.transient,
+    elapsedMs: Math.ceil(performance.now() - startedAt), budgetMs: OAUTH_SEED_TIMEOUT_MS,
+  });
+  if (result.ok) console.log(`[open-mcp] account-session-bind ${diagnostic}`);
+  else console.warn(`[open-mcp] account-session-bind ${diagnostic}`);
+  if (!result.ok) return result;
+  markSessionAgentConnection(sessionId, result);
+  return { ok: true, rail: 'account', status: result.status, connectionId: result.connectionId };
 }
 
 async function seedOAuthVaultBinding(token, payload, identity, sessionId) {
@@ -3884,7 +4070,7 @@ const httpServer = http.createServer({ keepAliveTimeout: 60_000 }, async (req, r
       if (identityStatus === 'unpinned') {
         pinSessionOAuthIdentity(requestSessionId, verification.identity);
       }
-      const seedResult = await seedOAuthVaultBinding(
+      const seedResult = await seedSessionAuthorization(
         bearer,
         verification.payload,
         verification.identity,
@@ -4072,7 +4258,7 @@ const httpServer = http.createServer({ keepAliveTimeout: 60_000 }, async (req, r
         provisionalSessionId,
         oauthAuthorization.verification.identity,
       );
-      const seedResult = await seedOAuthVaultBinding(
+      const seedResult = await seedSessionAuthorization(
         oauthAuthorization.bearer,
         oauthAuthorization.verification.payload,
         oauthAuthorization.verification.identity,
@@ -4145,7 +4331,10 @@ const httpServer = http.createServer({ keepAliveTimeout: 60_000 }, async (req, r
         sessionRef: () => logRef(provisionalSessionId),
         logEvent: (event) => console.log('[open-mcp] request correlation', JSON.stringify(event)),
       });
-      const mcpServer = createOpenMcpServer({ requestCorrelation });
+      const mcpServer = createOpenMcpServer({
+        requestCorrelation,
+        rail: oauthRailOf(sessionMeta.get(provisionalSessionId)) === OAUTH_RAIL_ACCOUNT ? OAUTH_RAIL_ACCOUNT : 'vault',
+      });
       await mcpServer.connect(transport);
       requestCorrelation.attachTransport(transport);
       await transport.handleRequest(req, res, initialParsedBody);
