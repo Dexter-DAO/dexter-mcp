@@ -13,9 +13,9 @@
     },
     "opendexter-ide": {
       "remote": "https://github.com/Dexter-DAO/opendexter-ide.git",
-      "provenanceCommit": "c143d2816c71132406bdac7c3f518072f45791ef",
+      "provenanceCommit": "7b20b7a9563544ee2bc025bbfc85c99fffdfd799",
       "rootWorkspaceBuild": {
-        "packageLockSha256": "db2df9b490223536bd55db19993ee69eb352b07f16c097f0d64d22fb8f791975",
+        "packageLockSha256": "b00f09ac0b81eb6db70807299181f9ef9851957b9b1679f541b4819ae56d2cd5",
         "buildOrder": [
           {
             "workspace": "@dexterai/mcp-instructions",
@@ -76,21 +76,21 @@
     },
     {
       "name": "@dexterai/x402-mcp-tools",
-      "version": "0.9.4",
-      "rootSpecifier": "0.9.4",
+      "version": "0.9.5",
+      "rootSpecifier": "0.9.5",
       "source": "opendexter-ide",
       "path": "packages/x402-mcp-tools",
       "entrypoint": "dist/index.js",
-      "treeHash": "ffd8f154c3a73607d66e359412b508322e25396b",
+      "treeHash": "797a4341331d0247d204a598d57529a5e206d4ac",
       "packedArtifact": {
         "buildMode": "root-workspace",
         "buildScript": "build",
-        "integrity": "sha512-YjXw4UZveoO0OfC5o8Ih4w/4UuO95Fo90VGjpsiffLM/nwlvKETASoI/D02TOs0gqQ4w1uKJrJQBtRuTjCJGnQ==",
-        "shasum": "350fc87c3898e1591e92d18f485e4a9ecddecfaa",
-        "size": 71629,
+        "integrity": "sha512-Daa9gmkpStHoYqXoginrLf3K1lGvya3+W51Ljl4RirZuFT3ElPZdnZ0TgpmHFqMxRccVQQMWYGB8LJs9d/odAQ==",
+        "shasum": "866a894ce62d9beb0ba466388411a68286aa402d",
+        "size": 71631,
         "unpackedSize": 291822,
         "entryCount": 21,
-        "tgzSha256": "7bdcc9a8c6712454c0bd1db6219d446465b77f1e72bff3a8326cc3c84b4ab7d7"
+        "tgzSha256": "fb501d280d5679833353a688fea392ab5707393f205165603bee0f5e9fc37e96"
       },
       "install": {
         "source": "linked-source",
