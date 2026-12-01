@@ -54,7 +54,8 @@ test('owner-approval answers carry the reason, the plain message and the approva
     assert.equal(r.reason, reason, name);
     assert.equal(r.message, states[name].body.message, name);
     assert.equal(r.consentUrl, states[name].body.consentUrl, name);
-    assert.match(r.consentUrl, /^https:\/\/dexter\.cash\/account\/agents\/new\?request_id=/, name);
+    // A new permission links to the connection request; a held payment to its approval.
+    assert.match(r.consentUrl, /^https:\/\/dexter\.cash\/account\/agents\/(?:new\?request_id=|aac_[0-9a-f]{48}\/approve\/aap_[0-9a-f]{32}$)/, name);
     assert.equal(r.retryable, false, name);
   }
 });
@@ -79,4 +80,121 @@ test('refusals and holds keep their retry facts and never invent a payment', () 
   assert.equal(over.error, 'amount_exceeds_approved_ceiling');
   assert.equal(over.retryable, false);
   assert.equal(intent('status_prepared').status, 'prepared');
+});
+
+// Held payments (dexter-api feat/account-x402-commerce 18afa675): the owner
+// approves one payment over the permission; retries with the same intent report
+// the approval's state and never imply that money moved.
+const APPROVE_URL = /^https:\/\/dexter\.cash\/account\/agents\/aac_[0-9a-f]{48}\/approve\/aap_[0-9a-f]{32}$/;
+const held = (r, name) => {
+  const body = states[name].body;
+  assert.equal(r.ok, false, name);
+  assert.equal(r.authorizationRequired, true, name);
+  assert.equal(r.approvalId, body.approvalId, name);
+  assert.match(r.approvalId, /^aap_[0-9a-f]{32}$/, name);
+  assert.equal(r.consentUrl, body.approvalUrl, name);
+  assert.match(r.consentUrl, APPROVE_URL, name);
+  assert.equal(r.consentUrl.endsWith(`/approve/${body.approvalId}`), true, name);
+  assert.equal(r.reason, body.reason, name);
+  assert.equal(r.message, body.message, name);
+  if (r.payment) assert.equal(r.payment.fundsMoved, false, name);
+  else assert.equal(r.paymentDispatched, undefined, name);
+  return r;
+};
+
+test('a held payment carries its approvalId, the approve link, the reason and the plain message, on check and fetch', () => {
+  process.env.OPEN_X402_TEST_SOLANA_ASSETS = `${LOCAL}=${LOCAL_MINT}`;
+  for (const name of ['check_needs_approval_per_payment_limit', 'check_needs_approval_budget', 'check_per_payment_limit', 'check_budget_exhausted']) {
+    const r = held(fields(check(name)), name);
+    // The check created the held intent; that same intent pays after approval.
+    assert.equal(r.intentId, states[name].body.intentId, name);
+    assert.equal(r.quoteOnly, false, name);
+    assert.equal(r.executionGuidance.supportedPath, 'owner_approval', name);
+    assert.equal(r.executionGuidance.readyForFetch, false, name);
+    assert.equal(r.executionGuidance.tool, 'x402_fetch', name);
+    assert.match(r.executionGuidance.message, /nothing was paid/, name);
+  }
+  const waiting = held(intent('fetch_needs_approval_waiting'), 'fetch_needs_approval_waiting');
+  assert.equal(waiting.continuation.action, 'complete_authorization');
+  assert.equal(waiting.continuation.url, waiting.consentUrl);
+  assert.match(waiting.continuation.message, /held for the owner's approval and nothing was paid/);
+  assert.equal(waiting.outcome.payment, 'not_started');
+});
+
+test('waiting returns the same approvalId; an expired ask returns a new one', () => {
+  const first = fields(check('check_needs_approval_per_payment_limit'));
+  const waiting = intent('fetch_needs_approval_waiting');
+  assert.equal(waiting.intentId, states.check_needs_approval_per_payment_limit.body.intentId);
+  assert.equal(waiting.approvalId, first.approvalId);
+  const renewed = held(intent('fetch_needs_approval_after_expiry'), 'fetch_needs_approval_after_expiry');
+  assert.notEqual(renewed.approvalId, first.approvalId);
+  const rose = held(intent('fetch_one_use_price_rose_new_ask'), 'fetch_one_use_price_rose_new_ask');
+  assert.notEqual(rose.approvalId, first.approvalId);
+  assert.equal(rose.payment.amountAtomic, '45000');
+});
+
+test('a declined payment is a refusal with owner_declined and nothing paid', () => {
+  const declined = intent('fetch_owner_declined');
+  assert.equal(declined.ok, false);
+  assert.equal(declined.status, 'refused');
+  assert.equal(declined.error, 'owner_declined');
+  assert.equal(declined.reason, 'owner_declined');
+  assert.equal(declined.message, 'The owner of this Dexter Account declined this payment. Nothing was paid.');
+  assert.equal(declined.retryable, false);
+  assert.equal(declined.authorizationRequired, undefined);
+  assert.equal(declined.approvalId, undefined);
+  assert.equal(declined.payment.fundsMoved, false);
+  assert.notEqual(declined.continuation?.action, 'complete_authorization');
+});
+
+test('an approved payment passes the approval and reaches the payment; these captures stop at the SDK seam unpaid', () => {
+  // Approved retries go ahead to pay. In the recorded chain the payment then
+  // stops at the SDK's partial-signature seam (503, retryable), so no capture
+  // shows funds moving; the result says so.
+  const approved = intent('fetch_approved_budget_at_final_seam');
+  assert.equal(approved.intentId, states.check_needs_approval_budget.body.intentId);
+  assert.equal(approved.authorizationRequired, undefined);
+  assert.equal(approved.approvalId, undefined);
+  assert.equal(approved.error, 'account_payment_unavailable');
+  assert.equal(approved.reason, 'sdk_partial_signature_unsupported');
+  assert.equal(approved.retryable, true);
+  assert.equal(approved.payment.fundsMoved, false);
+  const oneUse = intent('fetch_one_use_payment_at_final_seam');
+  assert.equal(oneUse.error, 'account_payment_unavailable');
+  assert.equal(oneUse.payment.fundsMoved, false);
+  // A lower requote under the approved amount is an ordinary quote.
+  const requoted = fields(check('check_one_use_payment_requoted'));
+  assert.equal(requoted.ok, true);
+  assert.equal(requoted.paymentOptions[0].amountAtomic, '35000');
+  // A one-use approval never widens the payee.
+  const other = intent('fetch_one_use_other_payee_refused');
+  assert.equal(other.error, 'permission_payee_mismatch');
+  assert.equal(other.message, 'This agent can only pay FR5p…CQzT.');
+});
+
+
+test('a text-only host reads the approval link, approval id and state, never a sign-in prompt or a payment', async () => {
+  process.env.OPEN_X402_TEST_SOLANA_ASSETS = `${LOCAL}=${LOCAL_MINT}`;
+  const { buildHostedCheckToolResult } = await import('../lib/open-check-result.mjs');
+  const { applyOpenToolResultPolicy } = await import('../lib/open-tool-contracts.mjs');
+  const { withOpenResultText } = await import('../lib/open-result-text.mjs');
+  const text = (tool, result) => withOpenResultText(tool, applyOpenToolResultPolicy(tool, result)).content[0].text;
+  const asTool = (data) => ({ content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data, isError: true });
+  const hold = states.check_needs_approval_per_payment_limit.body;
+  for (const [tool, result] of [
+    ['x402_check', buildHostedCheckToolResult(check('check_needs_approval_per_payment_limit'))],
+    ['x402_fetch', asTool(intent('fetch_needs_approval_waiting'))],
+  ]) {
+    const t = text(tool, result);
+    assert.ok(t.includes(hold.message), tool);
+    assert.ok(t.includes(`Owner approval link: ${hold.approvalUrl}`), tool);
+    assert.ok(t.includes(`Approval ID: ${hold.approvalId}`), tool);
+    assert.ok(t.includes(hold.intentId), tool);
+    assert.match(t, /nothing was paid/, tool);
+    assert.doesNotMatch(t, /Connect or Authorize/, tool);
+  }
+  const declined = text('x402_fetch', asTool(intent('fetch_owner_declined')));
+  assert.match(declined, /declined this payment\. Nothing was paid/);
+  assert.match(declined, /continuation, action: report_failure/);
+  assert.match(declined, /funds moved: false/);
 });
