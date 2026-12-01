@@ -244,3 +244,23 @@ test('raise_pending on check waits on the same saved check, never a new one', as
   assert.match(text, /read x402_status with this checkRequestId\. Do not start a new check or another payment/);
   assert.doesNotMatch(text, /\byet\b|coming soon|Connect or Authorize/i);
 });
+
+test('once the raise lands, x402_status on the same checkRequestId re-runs the saved check and hands the model its intent', async () => {
+  process.env.OPEN_X402_TEST_SOLANA_ASSETS = `${LOCAL}=${LOCAL_MINT}`;
+  const { buildHostedCheckStatusModelResult } = await import('../lib/open-check-result.mjs');
+  // The waiting check points at x402_status on its own checkRequestId.
+  const waiting = fields(check('check_raise_pending'));
+  assert.deepEqual(waiting.recovery.arguments, { checkRequestId: waiting.checkRequestId });
+  // dexter-api's check/status re-runs the saved request after the raise (check_status_after_raise).
+  const { body, httpStatus } = states.check_status_after_raise;
+  const recovered = buildHostedCheckStatusModelResult({ checkRequestId: body.checkRequestId, checkResult: { ...body, httpStatus } });
+  assert.equal(recovered.ok, true);
+  assert.equal(recovered.checkRequestId, body.checkRequestId);
+  assert.equal(recovered.intentId, body.intentId);
+  assert.equal(recovered.quoteOnly, false);
+  assert.equal(recovered.executionGuidance.supportedPath, 'fetch_by_intent');
+  assert.equal(recovered.executionGuidance.readyForFetch, true);
+  assert.deepEqual(recovered.executionGuidance.fetchArguments, ['intentId', 'maxAmountAtomic']);
+  assert.equal(recovered.paymentOptions[0].amountAtomic, '30000');
+  assert.equal(recovered.paymentOptions[0].priceFormatted, '0.03 USDC');
+});

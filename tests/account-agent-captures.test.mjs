@@ -69,6 +69,12 @@ const GOVERNED = {
   execute_refused_permission_used: ['execute', { operationId: 'req-execute-0011', intentId: intentOf('execute_refused_permission_used') }],
   execute_busy_pending: ['execute', { operationId: 'req-execute-0021', intentId: SOME_INTENT }],
   execute_busy_locked: ['execute', { operationId: 'req-execute-0022', intentId: SOME_INTENT }],
+  // The owner's budget raise in flight (dexter-api 305db8fb).
+  prepare_raise_pending: ['prepare', send('req-prepare-0060')],
+  execute_raise_pending: ['execute', { operationId: 'req-execute-0060', intentId: SOME_INTENT }],
+  reconcile_raise_pending: ['reconcile', { intentId: SOME_INTENT }],
+  // /sends is not an OpenDexter route; its answer has the same shape as Execute's.
+  sends_raise_pending: ['execute', { operationId: 'req-execute-0061', intentId: SOME_INTENT }],
   execute_after_expired_pending: ['execute', { operationId: 'req-execute-0031', intentId: intentOf('execute_after_expired_pending') }],
   execute_unauthenticated: ['execute', { operationId: 'req-execute-0041', intentId: SOME_INTENT }],
   execute_intent_not_found: ['execute', { operationId: 'req-execute-0042', intentId: SOME_INTENT }],
@@ -277,7 +283,7 @@ test('a busy Account is retryable with retryAfterMs, nothing was sent, and nothi
     assert.equal(shown.code, 'account_busy');
     assert.equal(shown.retryable, true);
     assert.equal(shown.retryAfterMs, 2000);
-    assert.match(shown.summary, /was not sent/);
+    assert.match(shown.summary, /waits and nothing was sent/);
     assert.deepEqual(shown.nextActions[0], { action: 'retry_same_request', operationId: input.operationId, intentId: input.intentId,
       retryAfterMs: 2000, reason: shown.nextActions[0].reason });
   }
@@ -505,25 +511,40 @@ test('the three permission refusals keep their plain reason and message, and not
 });
 
 
-test('a send during the owner\'s budget raise is account_busy raise_pending: wait, same request, nothing sent', async (t) => {
-  // No capture of this answer exists on feat/account-agent-actions; this body is
-  // exactly what dexter-api feat/account-x402-commerce ccdbebb4 sends
-  // (src/routes/accountAgentSend.ts), with Retry-After 2.
-  const body = { ok: false, error: 'account_busy', reason: 'raise_pending', retryable: true,
-    message: "The owner is changing this agent's budget. Retry with the same operationId in a moment." };
-  const fetchImpl = { current: async () => new Response(JSON.stringify(body), { status: 503, headers: { 'content-type': 'application/json', 'retry-after': '2' } }) };
+test('during the owner\'s budget raise, Prepare, Execute, Reconcile and the send wait: nothing sent, same request after retryAfterMs', async (t) => {
+  const fetchImpl = { current: null };
   const { client } = await connectAccount(t, fetchImpl);
-  const input = { operationId: 'req-execute-0061', intentId: SOME_INTENT };
-  const result = await client.callTool({ name: 'dexter_execute_asset_action', arguments: input });
-  const shown = result.structuredContent.presentation;
-  const text = result.content.map((block) => block.text).join('\n');
-  assert.equal(result.isError, true);
-  assert.equal(shown.code, 'account_busy');
-  assert.equal(shown.reason, 'raise_pending');
-  assert.equal(shown.retryable, true);
-  assert.equal(shown.retryAfterMs, 2000);
-  assert.match(shown.summary, /owner is changing this agent's budget, so this Send waits and nothing was sent/);
-  assert.deepEqual(shown.nextActions[0], { action: 'retry_same_request', operationId: input.operationId, intentId: input.intentId,
-    retryAfterMs: 2000, reason: shown.nextActions[0].reason });
-  assert.doesNotMatch(text, /\byet\b|coming soon|confirmed|finalized/i);
+  for (const [name, tool, label] of [
+    ['prepare_raise_pending', 'dexter_prepare_asset_action', 'Prepare'],
+    ['execute_raise_pending', 'dexter_execute_asset_action', 'Send'],
+    ['reconcile_raise_pending', 'dexter_reconcile_asset_action', 'Reconcile'],
+    ['sends_raise_pending', 'dexter_execute_asset_action', 'Send'],
+  ]) {
+    const seen = [];
+    fetchImpl.current = captured(name, seen);
+    const input = GOVERNED[name][1];
+    const result = await client.callTool({ name: tool, arguments: input });
+    const shown = result.structuredContent.presentation;
+    const text = result.content.map((block) => block.text).join('\n');
+    assert.equal(seen.length, 1, `${name}: one request, no automatic retry`);
+    assert.equal(result.isError, true, name);
+    assert.equal(shown.code, 'account_busy', name);
+    assert.equal(shown.reason, 'raise_pending', name);
+    assert.equal(shown.retryable, true, name);
+    assert.equal(shown.retryAfterMs, 2000, name);
+    assert.equal(shown.summary, `The owner is changing this agent's budget, so this ${label} waits and nothing was sent. OpenDexter does not retry a payment by itself.`, name);
+    assert.deepEqual(shown.nextActions[0], { action: 'retry_same_request', operationId: input.operationId ?? null,
+      intentId: input.intentId ?? null, retryAfterMs: 2000, reason: shown.nextActions[0].reason }, name);
+    assert.doesNotMatch(text, /\byet\b|coming soon|confirmed|finalized|\bpaid\b/i, name);
+  }
+});
+
+test('a status read answers normally during a raise', async (t) => {
+  const fetchImpl = { current: captured('status_confirmed') };
+  const { client } = await connectAccount(t, fetchImpl);
+  const result = await client.callTool({ name: 'dexter_asset_action_status', arguments: GOVERNED.status_confirmed[1] });
+  assert.equal(result.isError, false);
+  // No raise answer exists for status: the Account schema refuses one.
+  assert.equal(normalizeAccountGovernedResult({ operation: 'status', input: { intentId: SOME_INTENT }, httpStatus: 503,
+    body: states.execute_raise_pending.body }).body.response.namespace, 'opendexter-governed-backend-failure/v1');
 });

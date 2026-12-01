@@ -1315,14 +1315,14 @@
         "namespace": "dexter-governed-agent-execute/v1",
         "status": "refused",
         "requestId": "req-execute-0011",
-        "intentId": "a9495b83-a0ee-4c6c-9d4a-456ed37bb1c7",
-        "operationId": "intent:a9495b83-a0ee-4c6c-9d4a-456ed37bb1c7",
+        "intentId": "248cb0e6-0731-409e-b341-1388a1004a79",
+        "operationId": "intent:248cb0e6-0731-409e-b341-1388a1004a79",
         "operationKey": null,
         "attemptId": null,
         "transactionSignature": null,
         "executed": false,
-        "code": "WALLET_SEND_PERMISSION_UNAVAILABLE",
-        "explanation": "The Account refused the send (WALLET_SEND_PERMISSION_UNAVAILABLE).",
+        "code": "budget_exhausted",
+        "explanation": "The Account refused the send (budget_exhausted).",
         "attribution": {
           "actor": "agent",
           "runtime": {
@@ -1337,7 +1337,7 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:25:41.288Z"
+            "expiresAt": "2026-12-02T08:57:27.768Z"
           }
         },
         "business": {
@@ -1352,7 +1352,7 @@
           "executionSucceeded": null,
           "programError": false,
           "refusalOrEscalationReasons": [
-            "WALLET_SEND_PERMISSION_UNAVAILABLE"
+            "budget_exhausted"
           ],
           "ambiguity": {
             "status": "none",
@@ -1844,6 +1844,58 @@
       "body": {
         "ok": false,
         "error": "live_binding_not_found"
+      }
+    },
+    "execute_raise_pending": {
+      "httpStatus": 503,
+      "headers": {
+        "retry-after": "2"
+      },
+      "body": {
+        "ok": false,
+        "error": "account_busy",
+        "reason": "raise_pending",
+        "retryable": true,
+        "message": "The owner is changing this agent's budget. Retry with the same Idempotency-Key in a moment."
+      }
+    },
+    "prepare_raise_pending": {
+      "httpStatus": 503,
+      "headers": {
+        "retry-after": "2"
+      },
+      "body": {
+        "ok": false,
+        "error": "account_busy",
+        "reason": "raise_pending",
+        "retryable": true,
+        "message": "The owner is changing this agent's budget. Retry with the same Idempotency-Key in a moment."
+      }
+    },
+    "reconcile_raise_pending": {
+      "httpStatus": 503,
+      "headers": {
+        "retry-after": "2"
+      },
+      "body": {
+        "ok": false,
+        "error": "account_busy",
+        "reason": "raise_pending",
+        "retryable": true,
+        "message": "The owner is changing this agent's budget. Retry with the same Idempotency-Key in a moment."
+      }
+    },
+    "sends_raise_pending": {
+      "httpStatus": 503,
+      "headers": {
+        "retry-after": "2"
+      },
+      "body": {
+        "ok": false,
+        "error": "account_busy",
+        "reason": "raise_pending",
+        "retryable": true,
+        "message": "The owner is changing this agent's budget. Retry with the same operationId in a moment."
       }
     }
   }

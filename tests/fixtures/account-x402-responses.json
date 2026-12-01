@@ -839,6 +839,36 @@
       "headers": {
         "retry-after": "2"
       }
+    },
+    "check_status_after_raise": {
+      "httpStatus": 200,
+      "body": {
+        "ok": true,
+        "intentId": "f3f61c69-c8f6-4ce4-a138-dfde3a122639",
+        "paymentRequired": true,
+        "amountAtomic": "30000",
+        "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+        "network": "solana:11111111111111111111111111111111",
+        "payTo": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+        "expiresAtUnixMs": 1796115537200,
+        "paymentOptions": [
+          {
+            "scheme": "exact",
+            "network": "solana:11111111111111111111111111111111",
+            "asset": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+            "payTo": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+            "amountAtomic": "30000",
+            "expiresAt": "2026-12-01T08:58:57.200Z",
+            "smartWalletSupport": "unknown"
+          }
+        ],
+        "quote": {
+          "kind": "eligible_offers",
+          "selection": "automatic",
+          "state": "unselected"
+        },
+        "checkRequestId": "req-x402-after-raise"
+      }
     }
   }
 }
