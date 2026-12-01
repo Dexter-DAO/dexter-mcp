@@ -504,3 +504,26 @@ test('the three permission refusals keep their plain reason and message, and not
   }
 });
 
+
+test('a send during the owner\'s budget raise is account_busy raise_pending: wait, same request, nothing sent', async (t) => {
+  // No capture of this answer exists on feat/account-agent-actions; this body is
+  // exactly what dexter-api feat/account-x402-commerce ccdbebb4 sends
+  // (src/routes/accountAgentSend.ts), with Retry-After 2.
+  const body = { ok: false, error: 'account_busy', reason: 'raise_pending', retryable: true,
+    message: "The owner is changing this agent's budget. Retry with the same operationId in a moment." };
+  const fetchImpl = { current: async () => new Response(JSON.stringify(body), { status: 503, headers: { 'content-type': 'application/json', 'retry-after': '2' } }) };
+  const { client } = await connectAccount(t, fetchImpl);
+  const input = { operationId: 'req-execute-0061', intentId: SOME_INTENT };
+  const result = await client.callTool({ name: 'dexter_execute_asset_action', arguments: input });
+  const shown = result.structuredContent.presentation;
+  const text = result.content.map((block) => block.text).join('\n');
+  assert.equal(result.isError, true);
+  assert.equal(shown.code, 'account_busy');
+  assert.equal(shown.reason, 'raise_pending');
+  assert.equal(shown.retryable, true);
+  assert.equal(shown.retryAfterMs, 2000);
+  assert.match(shown.summary, /owner is changing this agent's budget, so this Send waits and nothing was sent/);
+  assert.deepEqual(shown.nextActions[0], { action: 'retry_same_request', operationId: input.operationId, intentId: input.intentId,
+    retryAfterMs: 2000, reason: shown.nextActions[0].reason });
+  assert.doesNotMatch(text, /\byet\b|coming soon|confirmed|finalized/i);
+});

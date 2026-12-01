@@ -198,3 +198,49 @@ test('a text-only host reads the approval link, approval id and state, never a s
   assert.match(declined, /continuation, action: report_failure/);
   assert.match(declined, /funds moved: false/);
 });
+
+// The owner's budget raise in flight (dexter-api feat/account-x402-commerce
+// ccdbebb4): a short wait on the same intent, before any payment.
+test('raise_pending on fetch says to try the same intent again shortly, with nothing paid and no new check', async () => {
+  const { applyOpenToolResultPolicy } = await import('../lib/open-tool-contracts.mjs');
+  const { withOpenResultText } = await import('../lib/open-result-text.mjs');
+  const body = states.fetch_raise_pending.body;
+  const r = intent('fetch_raise_pending');
+  assert.equal(r.intentId, body.intentId);
+  assert.equal(r.error, 'account_payment_unavailable');
+  assert.equal(r.reason, 'raise_pending');
+  assert.equal(r.retryable, true);
+  assert.equal(r.retryAfterMs, 2000);
+  assert.equal(r.retryWithSameIntentOnly, true);
+  assert.deepEqual(r.continuation, { action: 'retry_same_intent', arguments: { intentId: body.intentId }, retryAfterMs: 2000,
+    message: r.continuation.message });
+  assert.equal(r.outcome.payment, 'not_started');
+  assert.equal(r.outcome.delivery, 'not_started');
+  const text = withOpenResultText('x402_fetch', applyOpenToolResultPolicy('x402_fetch',
+    { content: [{ type: 'text', text: JSON.stringify(r) }], structuredContent: r, isError: true })).content[0].text;
+  assert.match(text, /owner is changing this agent's budget, so this payment waits and nothing was paid/);
+  assert.match(text, /same call again with this same intent/);
+  assert.match(text, /Do not start a new check or another payment/);
+  assert.doesNotMatch(text, /\byet\b|coming soon|\b(?:paid|payment) (?:confirmed|settled)\b|funds moved: true/i);
+});
+
+test('raise_pending on check waits on the same saved check, never a new one', async () => {
+  const { buildHostedCheckToolResult } = await import('../lib/open-check-result.mjs');
+  const { applyOpenToolResultPolicy } = await import('../lib/open-tool-contracts.mjs');
+  const { withOpenResultText } = await import('../lib/open-result-text.mjs');
+  const r = fields(check('check_raise_pending'));
+  assert.equal(r.checkRequestId, 'req-x402-raise');
+  assert.equal(r.reason, 'raise_pending');
+  assert.equal(r.retryable, true);
+  assert.equal(r.retryAfterMs, 2000);
+  assert.equal(r.intentId, null);
+  assert.deepEqual(r.recovery, { checkRequestId: 'req-x402-raise', tool: 'x402_status', arguments: { checkRequestId: 'req-x402-raise' },
+    retryAfterMs: 2000, message: r.recovery.message });
+  assert.equal(r.executionGuidance.nextAction, 'read_status');
+  assert.equal(r.executionGuidance.reprobeAllowed, false);
+  const text = withOpenResultText('x402_check', applyOpenToolResultPolicy('x402_check',
+    buildHostedCheckToolResult(check('check_raise_pending')))).content[0].text;
+  assert.match(text, /^The owner is changing this agent's budget, so this check waits and nothing was paid\./);
+  assert.match(text, /read x402_status with this checkRequestId\. Do not start a new check or another payment/);
+  assert.doesNotMatch(text, /\byet\b|coming soon|Connect or Authorize/i);
+});

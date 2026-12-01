@@ -806,6 +806,39 @@
         "requestId": null,
         "correlationId": "9028102d-5e5c-42da-b374-721015f8d927"
       }
+    },
+    "fetch_raise_pending": {
+      "httpStatus": 503,
+      "body": {
+        "ok": false,
+        "intentId": "c406d3c5-40cc-48be-9203-a332929f1c78",
+        "error": "account_payment_unavailable",
+        "reason": "raise_pending",
+        "retryable": true,
+        "retryAfterMs": 2000,
+        "retryWithSameIntentOnly": true,
+        "requestId": null,
+        "correlationId": "0e3127dd-f5fa-4fd6-9ef8-edf601ed2f05"
+      },
+      "headers": {
+        "retry-after": "2"
+      }
+    },
+    "check_raise_pending": {
+      "httpStatus": 503,
+      "body": {
+        "ok": false,
+        "checkRequestId": "req-x402-raise",
+        "error": "account_payment_unavailable",
+        "reason": "raise_pending",
+        "retryable": true,
+        "retryAfterMs": 2000,
+        "requestId": "req-x402-raise",
+        "correlationId": "7e099ba1-590e-4c8c-a180-7b98df5c0108"
+      },
+      "headers": {
+        "retry-after": "2"
+      }
     }
   }
 }
