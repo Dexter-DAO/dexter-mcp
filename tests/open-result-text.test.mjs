@@ -22,6 +22,7 @@ import { receiptFixture } from './fixtures/governed-receipt-outcome.fixtures.mjs
 import { buildRendererGallerySurfaces } from './fixtures/opendexter-renderer-gallery-fixtures.mjs';
 import { createTabConsentHandler } from '../lib/open-tab-consent.mjs';
 import { projectAccountPortfolio } from '../lib/account-portfolio.mjs';
+import { buildAccountGovernedToolResult, normalizeAccountGovernedResult } from '../lib/account-governed-result.mjs';
 
 const fixture = name => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 const v3 = fixture('portfolio-selected-v3-api').valid;
@@ -96,6 +97,12 @@ const cases = {
     return { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data };
   })(), ['AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm', 'Solana (SOL; cash): 0.001', 'Unreviewed asset (UNKNOWN; token): 2.5',
     'Custody Cust111111111111111111111111111111111111111', 'accounted cash 2500000']],
+  dexter_account_history: [(() => {
+    // API FEATURE MOVE's real GET /api/account/agent/transactions/history page.
+    const { body, httpStatus } = fixture('account-agent-tools-responses').states.history_page_1;
+    return buildAccountGovernedToolResult(normalizeAccountGovernedResult({ operation: 'history', input: { limit: 1 }, httpStatus, body }));
+  })(), ['0.03 USDC (30000 base units) to FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT', '5y1tG7iWL6qk7ZYQJrHbFhjrW7GrJxA9LfbvfocrvFTvhkeyRafALmXxpCSNpStk9UApM5BwBqqfQbWXB1fkEZPS',
+    'submitted', 'More history: dexter_account_history with cursor']],
   dexter_wallet: [buildAnonVaultToolResult(wallet), ['42.25 USDC', wallet.address, '-0.001 USDC', '2026-07-25T10:20:00.000Z', 'finalized', 'cash_available']],
   dexter_wallet_portfolio: [portfolioEnvelope(stockRegistry), ['Portfolio total: $100', 'SpaceX (SPCX; stock): 1; value $100', '2026-09-24T00:00:00.000Z']],
   dexter_find_assets: [envelope(assets), ['SpaceX', 'SPCX', asset.mint]],

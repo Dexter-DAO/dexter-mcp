@@ -20,7 +20,7 @@ import { canonicalHash } from '../lib/governed-canonical-identity.mjs';
 import { GOVERNED_ASSET_INPUT_SCHEMAS, GOVERNED_ASSET_TOOL_NAMES } from '../lib/governed-asset-contract.mjs';
 import { normalizeGovernedAssetResult } from '../lib/governed-asset-result.mjs';
 import {
-  ACCOUNT_PRESENTED_OUTPUT_SCHEMAS, buildAccountGovernedToolResult, normalizeAccountGovernedResult,
+  ACCOUNT_HISTORY_INPUT_SCHEMA, ACCOUNT_PRESENTED_OUTPUT_SCHEMAS, buildAccountGovernedToolResult, normalizeAccountGovernedResult,
 } from '../lib/account-governed-result.mjs';
 import { fetchAccountPortfolio, projectAccountPortfolio } from '../lib/account-portfolio.mjs';
 import { callAgentWorkReportBackend } from '../lib/agent-work-report-client.mjs';
@@ -200,7 +200,11 @@ async function connectAccount(t, fetchImpl) {
         mcpSessionId: SESSION, now: NOW, fetchImpl: fetchImpl.current, profile: ACCOUNT_AGENT_API_PROFILE,
         normalize: normalizeAccountGovernedResult })));
   }
-  const governed = new Set(Object.values(GOVERNED_ASSET_TOOL_NAMES));
+  registerOpenTool(server, 'dexter_account_history', { inputSchema: ACCOUNT_HISTORY_INPUT_SCHEMA }, async (args) =>
+    buildAccountGovernedToolResult(await callGovernedAssetBackend({ apiBase: API, secret: SECRET, operation: 'history', input: args,
+      mcpSessionId: SESSION, now: NOW, fetchImpl: fetchImpl.current, profile: ACCOUNT_AGENT_API_PROFILE,
+      normalize: normalizeAccountGovernedResult })));
+  const governed = new Set([...Object.values(GOVERNED_ASSET_TOOL_NAMES), 'dexter_account_history']);
   for (const name of OPEN_TOOL_NAMES.filter((tool) => !governed.has(tool))) {
     registerOpenTool(server, name, { inputSchema: {} }, async () => ({ content: [{ type: 'text', text: '{}' }] }));
   }
@@ -229,12 +233,15 @@ test('every governed capture answers through the real SDK with its facts, valida
   const { client, listed } = await connectAccount(t, fetchImpl);
   for (const [name, [operation, input]] of Object.entries(GOVERNED)) {
     fetchImpl.current = captured(name);
-    const tool = GOVERNED_ASSET_TOOL_NAMES[operation];
+    // Account sessions read history with dexter_account_history.
+    const tool = operation === 'history' ? 'dexter_account_history' : GOVERNED_ASSET_TOOL_NAMES[operation];
     const result = await client.callTool({ name: tool, arguments: input });
     const text = result.content.map((block) => block.text).join('\n');
     assert.ok(result.structuredContent?.presentation, `${name} keeps its presentation`);
     assert.doesNotMatch(text, /governed_backend_response_invalid/, `${name} fits the Account contract`);
     for (const fact of factsOf(name)) assert.ok(text.includes(fact), `${name} text lacks ${fact}:\n${text}`);
+    // Present tense: say what exists and what happened.
+    assert.doesNotMatch(text, /\byet\b|not available|coming soon/i, name);
     const validate = new AjvJsonSchemaValidator().getValidator(listed.get(tool).outputSchema);
     const validation = validate(result.structuredContent);
     assert.equal(validation.valid, true, `${name}: ${validation.errorMessage}`);
@@ -412,4 +419,46 @@ test('the hosted server for an Account session lists Account governed contracts 
   assert.notEqual(vault.get('dexter_prepare_asset_action')._meta['openai/outputTemplate'], undefined);
   assert.equal(vault.get('dexter_prepare_asset_action').description, OPEN_TOOL_CONTRACTS.dexter_prepare_asset_action.description);
   assert.notDeepEqual(prepare.outputSchema, vault.get('dexter_prepare_asset_action').outputSchema);
+});
+
+test('dexter_account_history is Account-only, reads the Account history route and names itself for more pages', async (t) => {
+  const fetchImpl = { current: null };
+  const { client, listed } = await connectAccount(t, fetchImpl);
+  const tool = listed.get('dexter_account_history');
+  assert.equal(tool.title, 'Dexter Account History');
+  assert.deepEqual(tool.securitySchemes ?? tool._meta.securitySchemes, [{ type: 'oauth2', scopes: ['account.payments'] }]);
+  assert.equal(tool.annotations.readOnlyHint, true);
+  assert.doesNotMatch(tool.description, /\b(?:not available|yet|coming soon|Wallet)\b/i);
+  const seen = [];
+  fetchImpl.current = captured('history_page_1', seen);
+  const result = await client.callTool({ name: 'dexter_account_history', arguments: { limit: 1 } });
+  assert.equal(seen[0].url, `${API}/api/account/agent/transactions/history?limit=1`);
+  const text = result.content.map((block) => block.text).join('\n');
+  assert.ok(text.includes(`More history: dexter_account_history with cursor ${states.history_page_1.body.nextCursor}`));
+  assert.doesNotMatch(text, /dexter_wallet_history/);
+  const { openToolNamesForRail, OPEN_ACCOUNT_SESSION_ONLY_TOOL_NAMES } = await import('../lib/open-tool-contracts.mjs');
+  assert.equal(OPEN_ACCOUNT_SESSION_ONLY_TOOL_NAMES.includes('dexter_account_history'), true);
+  assert.equal(openToolNamesForRail('vault').includes('dexter_account_history'), false);
+  assert.equal(openToolNamesForRail('account').includes('dexter_wallet_history'), false);
+});
+
+
+test('the Account portfolio says what each holding can do, never what it cannot', async () => {
+  // SOL's capture has send: governed_asset_rail_not_live (Account Send moves USDC).
+  const data = projectAccountPortfolio(200, states.portfolio.body);
+  let handler;
+  const server = { registerTool(_name, _config, fn) { handler = fn; return {}; } };
+  installOpenToolContracts(server, { rail: 'account' });
+  registerOpenTool(server, 'dexter_account_portfolio', { inputSchema: {} }, async () =>
+    ({ content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data }));
+  const result = await handler({}, { requestId: 'r1' });
+  const text = result.content.map((block) => block.text).join('\n');
+  const everything = `${text}\n${JSON.stringify(result.structuredContent)}`;
+  const banned = /can['’]?t send|cannot send|not available|unavailable|\byet\b|not[_ ]live|rail_not_live|coming soon|has not been checked/i;
+  assert.doesNotMatch(everything, banned);
+  assert.match(text, /SOL actions: view, receive\./);
+  assert.match(text, /UNKNOWN actions: view\./);
+  const sol = result.structuredContent.portfolio.holdings.find((h) => h.mint === 'native:SOL');
+  assert.deepEqual(sol.availableActions, ['view', 'receive']);
+  assert.deepEqual(sol.capabilities.map((c) => c.action), ['view', 'receive']);
 });

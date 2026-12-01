@@ -24,6 +24,7 @@ const EXPECTED_TOOLS = [
   'dexter_wallet_portfolio',
   'dexter_account',
   'dexter_account_portfolio',
+  'dexter_account_history',
   'dexter_report_work',
   'dexter_prepare_asset_action',
   'dexter_execute_asset_action',
@@ -160,7 +161,7 @@ test('generated runtime instructions put the complete safety boundary first', ()
 test('generated runtime instructions route the complete sixteen-tool product', () => {
   const runtime = buildOpenServerInstructions();
 
-  // Vault sessions don't list the Account's dexter_account or dexter_account_portfolio.
+  // Vault sessions don't list the Account's dexter_account_* tools.
   assert.deepEqual(mentionedOpenDexterTools(runtime), EXPECTED_TOOLS.filter((name) => !name.startsWith('dexter_account')).sort());
   assert.match(runtime, /Set up, connect, sign in to, authenticate, authorize,[\s\S]*native OpenDexter authorization[\s\S]*dexter_wallet/);
   assert.match(runtime, /Wallet presence, balance, cash, readiness, deposit address,[\s\S]*dexter_wallet/);
@@ -324,6 +325,7 @@ test('Account sessions get instructions for exactly the tools they list, with no
   assert.match(account, /call dexter_asset_action_status\. Call dexter_reconcile_asset_action only when/);
   assert.match(account, /# Report current work\n\nUse dexter_report_work/);
   assert.match(account, /What the Account holds[\s\S]*dexter_account_portfolio/);
+  assert.match(account, /past Sends and payments from the Account: call dexter_account_history, and follow its nextCursor/);
   assert.doesNotMatch(account, /\b(?:sell|selling|trade|trading|Buy flow)\b/i);
   // Present tense only: nothing about what this connection can't do yet.
   assert.doesNotMatch(account, /not available|yet\b|coming soon/i);

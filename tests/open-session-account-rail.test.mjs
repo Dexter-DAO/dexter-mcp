@@ -48,14 +48,15 @@ test('each session lists the tools of its sign-in', async () => {
   const { openToolNamesForRail, OPEN_TOOL_NAMES } = await import('../lib/open-tool-contracts.mjs');
   const account = openToolNamesForRail('account');
   const vault = openToolNamesForRail('vault');
-  assert.deepEqual(account, ['dexter_find_assets', 'indexter_discover', 'indexter_search', 'x402_mcp_tools', 'x402_check', 'x402_fetch', 'x402_status', 'x402_access', 'dexter_account', 'dexter_account_portfolio',
+  assert.deepEqual(account, ['dexter_find_assets', 'indexter_discover', 'indexter_search', 'x402_mcp_tools', 'x402_check', 'x402_fetch', 'x402_status', 'x402_access', 'dexter_account', 'dexter_account_portfolio', 'dexter_account_history',
     'dexter_report_work', 'dexter_prepare_asset_action', 'dexter_execute_asset_action', 'dexter_asset_action_status', 'dexter_reconcile_asset_action']);
-  // Stock trading has no Account route; history's tool is named for the Wallet.
+  // Stock trading has no Account route; Account history is dexter_account_history.
   for (const name of ['dexter_wallet', 'dexter_wallet_portfolio', 'dexter_wallet_history', 'dexter_trade', 'x402_prepare_tab']) {
     assert.equal(account.includes(name), false, name);
   }
   assert.equal(vault.includes('dexter_account'), false);
   assert.equal(vault.includes('dexter_account_portfolio'), false);
+  assert.equal(vault.includes('dexter_account_history'), false);
   assert.deepEqual(vault, OPEN_TOOL_NAMES.filter((name) => !name.startsWith('dexter_account')));
 });
 

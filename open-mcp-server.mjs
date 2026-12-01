@@ -114,6 +114,8 @@ import {
   buildGovernedAssetFailure,
 } from './lib/governed-asset-result.mjs';
 import {
+  ACCOUNT_HISTORY_INPUT_SCHEMA,
+  ACCOUNT_HISTORY_TOOL_NAME,
   buildAccountGovernedFailure,
   buildAccountGovernedToolResult,
   normalizeAccountGovernedResult,
@@ -3043,6 +3045,11 @@ export function createOpenMcpServer({
       ...(data.ok ? {} : { isError: true }),
     };
   });
+
+  // The Account's governed history route, under the Account's own name.
+  registerOpenTool(server, ACCOUNT_HISTORY_TOOL_NAME, {
+    inputSchema: ACCOUNT_HISTORY_INPUT_SCHEMA,
+  }, (args, extra) => accountGovernedAction('history', args, extra));
 
   registerOpenTool(server, AGENT_WORK_REPORT_TOOL_NAME, {
     inputSchema: AGENT_WORK_REPORT_INPUT_SCHEMA,
