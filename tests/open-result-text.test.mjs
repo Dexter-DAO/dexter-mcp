@@ -21,6 +21,7 @@ import { dynamicStockV2Fixture } from './fixtures/governed-stock-v2.fixtures.mjs
 import { receiptFixture } from './fixtures/governed-receipt-outcome.fixtures.mjs';
 import { buildRendererGallerySurfaces } from './fixtures/opendexter-renderer-gallery-fixtures.mjs';
 import { createTabConsentHandler } from '../lib/open-tab-consent.mjs';
+import { projectAccountPortfolio } from '../lib/account-portfolio.mjs';
 
 const fixture = name => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 const v3 = fixture('portfolio-selected-v3-api').valid;
@@ -88,6 +89,13 @@ const cases = {
     } };
     return { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data };
   })(), ['active', '30000', 'FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT']],
+  dexter_account_portfolio: [(() => {
+    // API FEATURE MOVE's real GET /api/account/agent/portfolio answer.
+    const { body } = fixture('account-agent-tools-responses').states.portfolio;
+    const data = projectAccountPortfolio(200, body);
+    return { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data };
+  })(), ['AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm', 'Solana (SOL; cash): 0.001', 'Unreviewed asset (UNKNOWN; token): 2.5',
+    'Custody Cust111111111111111111111111111111111111111', 'accounted cash 2500000']],
   dexter_wallet: [buildAnonVaultToolResult(wallet), ['42.25 USDC', wallet.address, '-0.001 USDC', '2026-07-25T10:20:00.000Z', 'finalized', 'cash_available']],
   dexter_wallet_portfolio: [portfolioEnvelope(stockRegistry), ['Portfolio total: $100', 'SpaceX (SPCX; stock): 1; value $100', '2026-09-24T00:00:00.000Z']],
   dexter_find_assets: [envelope(assets), ['SpaceX', 'SPCX', asset.mint]],

@@ -113,6 +113,13 @@ import {
   buildGovernedAssetToolResult,
   buildGovernedAssetFailure,
 } from './lib/governed-asset-result.mjs';
+import {
+  buildAccountGovernedFailure,
+  buildAccountGovernedToolResult,
+  normalizeAccountGovernedResult,
+} from './lib/account-governed-result.mjs';
+import { ACCOUNT_AGENT_API_PROFILE } from './lib/governed-asset-backend-profile.mjs';
+import { ACCOUNT_PORTFOLIO_TOOL_NAME, fetchAccountPortfolio } from './lib/account-portfolio.mjs';
 import { fetchSessionActivity } from './lib/session-activity.mjs';
 import { projectWalletResultForModel } from './lib/wallet-result-visibility.mjs';
 import {
@@ -2333,6 +2340,8 @@ async function agentWorkReport(args, extra) {
       secret: GOVERNED_AGENT_ACTIONS_HMAC_SECRET,
       input: args,
       mcpSessionId: sessionId,
+      // Each sign-in reports to its own route with the same request and binding.
+      rail: accountRailSessionId(extra) ? 'account' : 'vault',
     });
   } catch {
     result = buildAgentWorkReportLocalError({ input: args, code: 'configuration_unavailable' });
@@ -2377,6 +2386,36 @@ async function governedAssetAction(operation, args, extra) {
     });
   }
   return buildGovernedAssetToolResult(result, GOVERNED_ASSET_META[operation]);
+}
+
+// Dexter Account sessions: the same governed tools on the Account's routes
+// (/api/account/agent), validated against the Account's answers. Each call
+// sends exactly one request; a busy Account is returned with its retry
+// timing and never retried here.
+async function accountGovernedAction(operation, args, extra) {
+  const tool = GOVERNED_ASSET_TOOL_NAMES[operation];
+  const sessionId = accountRailSessionId(extra);
+  let result;
+  try {
+    result = await callGovernedAssetBackend({
+      apiBase: API_BASE_FALLBACK,
+      secret: GOVERNED_AGENT_ACTIONS_HMAC_SECRET,
+      operation,
+      input: args,
+      mcpSessionId: sessionId,
+      profile: ACCOUNT_AGENT_API_PROFILE,
+      normalize: normalizeAccountGovernedResult,
+      ...(operation === 'execute' ? { timeoutMs: 30_000 } : {}),
+    });
+  } catch (err) {
+    console.warn(`[${tool}] account governed call failed (${safeErrorLabel(err)})`);
+    result = buildAccountGovernedFailure({
+      operation,
+      input: args,
+      code: 'governed_backend_configuration_unavailable',
+    });
+  }
+  return buildAccountGovernedToolResult(result);
 }
 
 function isPrimaryToolRequest(extra) {
@@ -2441,6 +2480,8 @@ export function createOpenMcpServer({
   // Calls are held to the same per-sign-in roster that tools/list shows.
   installOpenToolContracts(server, {
     sessionToolNames: (extra) => openToolNamesForRail(accountRailSessionId(extra) ? OAUTH_RAIL_ACCOUNT : 'vault'),
+    // Account sessions register the governed tools with the Account's result contracts.
+    rail: rail === OAUTH_RAIL_ACCOUNT ? OAUTH_RAIL_ACCOUNT : 'vault',
   });
 
   // ─── Self-contained hosted skill-file resources ────────────────────────────
@@ -2988,6 +3029,21 @@ export function createOpenMcpServer({
     return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data };
   });
 
+  registerOpenTool(server, ACCOUNT_PORTFOLIO_TOOL_NAME, {
+    title: 'Dexter Account Portfolio',
+    description: "Read the holdings of the Dexter Account that approved this agent, with the Account's custody records. Makes no payment and changes nothing.",
+    inputSchema: {},
+    annotations: { readOnlyHint: true },
+  }, async (_args, extra) => {
+    const sessionId = accountRailSessionId(extra);
+    const data = await fetchAccountPortfolio({ sessionId, secret: GOVERNED_AGENT_ACTIONS_HMAC_SECRET });
+    return {
+      content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
+      structuredContent: data,
+      ...(data.ok ? {} : { isError: true }),
+    };
+  });
+
   registerOpenTool(server, AGENT_WORK_REPORT_TOOL_NAME, {
     inputSchema: AGENT_WORK_REPORT_INPUT_SCHEMA,
   }, agentWorkReport);
@@ -3001,10 +3057,13 @@ export function createOpenMcpServer({
     const tool = GOVERNED_ASSET_TOOL_NAMES[operation];
     registerOpenTool(server, tool, {
       inputSchema: GOVERNED_ASSET_INPUT_SCHEMAS[operation],
-      ...(GOVERNED_ASSET_META[operation]
+      // The governed widgets render the Vault's results; Account sessions read text.
+      ...(rail !== OAUTH_RAIL_ACCOUNT && GOVERNED_ASSET_META[operation]
         ? { _meta: GOVERNED_ASSET_META[operation] }
         : {}),
-    }, (args, extra) => governedAssetAction(operation, args, extra));
+    }, (args, extra) => (rail === OAUTH_RAIL_ACCOUNT
+      ? accountGovernedAction(operation, args, extra)
+      : governedAssetAction(operation, args, extra)));
   }
 
   // ─── Dextercard tools: REMOVED (owner ruling Jul 23; card-removal runbook,

@@ -1,0 +1,415 @@
+// Real dexter-api Account agent-tool responses (API FEATURE MOVE,
+// feat/account-agent-actions 51b77d19, accountAgentActions.pg.test.ts) replayed
+// through dexter-mcp's real clients, normalizers, result policy and MCP SDK.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv';
+import {
+  ACCOUNT_AGENT_API_PROFILE, ACCOUNT_AGENT_AUTHORITY_PATH, ACCOUNT_AGENT_PORTFOLIO_PATH, ACCOUNT_AGENT_WORK_PATH,
+  GOVERNED_AGENT_API_PROFILE, assertGovernedBackendOriginalUrl,
+} from '../lib/governed-asset-backend-profile.mjs';
+import {
+  buildGovernedBackendRequestAuth, callGovernedAssetBackend, verifyGovernedBackendRequestAuth,
+} from '../lib/governed-asset-client.mjs';
+import { canonicalHash } from '../lib/governed-canonical-identity.mjs';
+import { GOVERNED_ASSET_INPUT_SCHEMAS, GOVERNED_ASSET_TOOL_NAMES } from '../lib/governed-asset-contract.mjs';
+import { normalizeGovernedAssetResult } from '../lib/governed-asset-result.mjs';
+import {
+  ACCOUNT_PRESENTED_OUTPUT_SCHEMAS, buildAccountGovernedToolResult, normalizeAccountGovernedResult,
+} from '../lib/account-governed-result.mjs';
+import { fetchAccountPortfolio, projectAccountPortfolio } from '../lib/account-portfolio.mjs';
+import { callAgentWorkReportBackend } from '../lib/agent-work-report-client.mjs';
+import { buildAgentWorkReportModelResult } from '../lib/agent-work-report-result.mjs';
+import {
+  OPEN_TOOL_CONTRACTS, OPEN_TOOL_NAMES, applyOpenToolResultPolicy, finalizeOpenToolContracts,
+  installOpenToolContracts, openToolContractFor,
+} from '../lib/open-tool-contracts.mjs';
+import { registerOpenTool } from '../lib/open-tool-auth.mjs';
+import { withOpenResultText } from '../lib/open-result-text.mjs';
+
+const { states } = JSON.parse(readFileSync(new URL('./fixtures/account-agent-tools-responses.json', import.meta.url), 'utf8'));
+const SECRET = 'account-agent-route-test-secret-at-least-32-bytes';
+const SESSION = 'account-session-0001';
+const NOW = Date.parse('2026-12-01T03:05:00.000Z');
+const API = 'https://api.dexter.test';
+const PAYEE = 'FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT';
+const OTHER = 'AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9';
+const SOME_INTENT = '5806a6e4-cf37-4a77-9636-28da189ee79b';
+
+const send = (operationId, destinationOwner = PAYEE) => ({ operationId, action: 'send', assetId: 'usdc', amountAtomic: '30000', destinationOwner });
+
+// The request each capture answered, from accountAgentActions.pg.test.ts.
+const GOVERNED = {
+  prepare_send_prepared: ['prepare', send('req-prepare-0001')],
+  prepare_send_replayed: ['prepare', send('req-prepare-0001')],
+  prepare_idempotency_conflict: ['prepare', { ...send('req-prepare-0001'), amountAtomic: '20000' }],
+  prepare_buy_refused: ['prepare', { operationId: 'req-prepare-0002', action: 'buy', assetId: 'tesla-xstock', amountAtomic: '1000000' }],
+  prepare_sell_refused: ['prepare', { operationId: 'req-prepare-0003', action: 'sell', assetId: 'tesla-xstock', amountAtomic: '1000000' }],
+  prepare_destination_refused: ['prepare', send('req-prepare-0004', OTHER)],
+  prepare_memo_refused: ['prepare', send('req-prepare-0005')],
+  prepare_unauthenticated: ['prepare', send('req-prepare-0006')],
+  prepare_no_connection: ['prepare', send('req-prepare-0007')],
+  prepare_identity_field: ['prepare', send('req-prepare-0008')],
+  prepare_authority_used: ['prepare', send('req-prepare-0011')],
+  execute_pending: ['execute', { operationId: 'req-execute-0001', intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
+  execute_repeat: ['execute', { operationId: 'req-execute-0002', intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
+  execute_confirmed: ['execute', { operationId: 'req-execute-0003', intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
+  execute_refused_permission_used: ['execute', { operationId: 'req-execute-0011', intentId: 'b204afce-e2e2-4855-a8be-09f5815219b3' }],
+  execute_busy_pending: ['execute', { operationId: 'req-execute-0021', intentId: SOME_INTENT }],
+  execute_busy_locked: ['execute', { operationId: 'req-execute-0022', intentId: SOME_INTENT }],
+  execute_after_expired_pending: ['execute', { operationId: 'req-execute-0031', intentId: '41b878d9-0b0c-44e0-b18b-2969a9105913' }],
+  execute_unauthenticated: ['execute', { operationId: 'req-execute-0041', intentId: SOME_INTENT }],
+  execute_intent_not_found: ['execute', { operationId: 'req-execute-0042', intentId: SOME_INTENT }],
+  execute_intent_expired: ['execute', { operationId: 'req-execute-0043', intentId: SOME_INTENT }],
+  status_submitted: ['status', { intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
+  status_confirmed: ['status', { intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
+  status_prepared: ['status', { intentId: '39bff2d8-6e98-4ebf-8013-e66d0b31e8a3' }],
+  status_intent_not_found: ['status', { intentId: SOME_INTENT }],
+  reconcile_advanced: ['reconcile', { intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
+  reconcile_already_final: ['reconcile', { intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
+  reconcile_not_required: ['reconcile', { intentId: '39bff2d8-6e98-4ebf-8013-e66d0b31e8a3' }],
+  history: ['history', {}],
+  history_page_1: ['history', { limit: 1 }],
+  history_page_2: ['history', { limit: 1, cursor: states.history_page_1.body.nextCursor }],
+  history_invalid_cursor: ['history', { limit: 1, cursor: 'not-a-cursor' }],
+};
+
+const WORK = {
+  work_accepted: { operationId: '11111111-1111-4111-8111-111111111111', expectedRevision: 0, state: 'working', summary: 'Pricing a refill' },
+  work_replayed: { operationId: '11111111-1111-4111-8111-111111111111', expectedRevision: 0, state: 'working', summary: 'Pricing a refill' },
+  work_revision_conflict: { operationId: '22222222-2222-4222-8222-222222222222', expectedRevision: 0, state: 'waiting', summary: 'Waiting on a quote' },
+  work_idempotency_conflict: { operationId: '11111111-1111-4111-8111-111111111111', expectedRevision: 0, state: 'working', summary: 'Different text' },
+  work_unauthenticated: { operationId: '33333333-3333-4333-8333-333333333333', expectedRevision: 0, state: 'idle' },
+  work_no_connection: { operationId: '33333333-3333-4333-8333-333333333333', expectedRevision: 0, state: 'idle' },
+  work_invalid: { operationId: '33333333-3333-4333-8333-333333333333', expectedRevision: 0, state: 'idle' },
+};
+const PORTFOLIO = ['portfolio', 'portfolio_unauthenticated', 'portfolio_no_connection'];
+
+test('every capture is replayed by exactly one test below', () => {
+  assert.deepEqual([...Object.keys(GOVERNED), ...Object.keys(WORK), ...PORTFOLIO].sort(), Object.keys(states).sort());
+});
+
+function captured(name, seen = []) {
+  const { httpStatus, headers = {}, body } = states[name];
+  return async (url, init) => {
+    seen.push({ url, init });
+    return new Response(JSON.stringify(body), { status: httpStatus, headers: { 'content-type': 'application/json', ...headers } });
+  };
+}
+
+function signatureOver(method, originalUrl, idempotencyKey, body, timestamp = String(NOW)) {
+  const payload = ['dexter-governed-agent-internal/v1', timestamp, SESSION, method, originalUrl, idempotencyKey, canonicalHash(body ?? null)].join('\n');
+  return createHmac('sha256', SECRET).update(payload, 'utf8').digest('hex');
+}
+
+// ── Signing ──────────────────────────────────────────────────────────────────
+
+test('the Account profile signs every Account agent path with the governed runtime binding', () => {
+  assert.deepEqual(ACCOUNT_AGENT_API_PROFILE.routes, {
+    prepare: '/api/account/agent/actions/prepare',
+    execute: '/api/account/agent/transactions/{intentId}/execute',
+    status: '/api/account/agent/transactions/{intentId}/status',
+    reconcile: '/api/account/agent/transactions/{intentId}/reconcile',
+    history: '/api/account/agent/transactions/history',
+  });
+  assert.equal(ACCOUNT_AGENT_API_PROFILE.authPurpose, GOVERNED_AGENT_API_PROFILE.authPurpose);
+  for (const [method, path, key, body] of [
+    ['POST', '/api/account/agent/actions/prepare', 'req-prepare-0001', { action: 'send', assetId: 'usdc', amountAtomic: '30000', destinationOwner: PAYEE }],
+    ['POST', `/api/account/agent/transactions/${SOME_INTENT}/execute`, 'req-execute-0001', {}],
+    ['GET', `/api/account/agent/transactions/${SOME_INTENT}/status`, '', null],
+    ['POST', `/api/account/agent/transactions/${SOME_INTENT}/reconcile`, '', {}],
+    ['GET', '/api/account/agent/transactions/history?limit=1&cursor=abc', '', null],
+    ['GET', ACCOUNT_AGENT_PORTFOLIO_PATH, '', null],
+    ['GET', ACCOUNT_AGENT_AUTHORITY_PATH, '', null],
+  ]) {
+    const headers = buildGovernedBackendRequestAuth({ secret: SECRET, method, originalUrl: path, body, mcpSessionId: SESSION,
+      idempotencyKey: key, now: NOW, profile: ACCOUNT_AGENT_API_PROFILE });
+    assert.equal(headers['x-internal-signature'], signatureOver(method, path, key, body), path);
+    assert.equal(headers['mcp-session-id'], SESSION);
+    assert.equal(headers['idempotency-key'], key || undefined);
+    assert.equal(verifyGovernedBackendRequestAuth({ secret: SECRET, method, originalUrl: path, body, headers, now: NOW,
+      profile: ACCOUNT_AGENT_API_PROFILE }), true, path);
+  }
+});
+
+test('each profile admits only its own sign-in\'s paths', () => {
+  for (const path of ['/api/account/agent/actions/prepare', ACCOUNT_AGENT_PORTFOLIO_PATH, ACCOUNT_AGENT_AUTHORITY_PATH, ACCOUNT_AGENT_WORK_PATH]) {
+    assert.throws(() => assertGovernedBackendOriginalUrl(GOVERNED_AGENT_API_PROFILE, path), /invalid_governed_backend_original_url/, path);
+  }
+  for (const path of ['/api/passkey-vault/governed-assets/agent/actions/prepare', '/api/passkey-vault/governed-assets/agent/trades', ACCOUNT_AGENT_WORK_PATH]) {
+    assert.throws(() => assertGovernedBackendOriginalUrl(ACCOUNT_AGENT_API_PROFILE, path), /invalid_governed_backend_original_url/, path);
+  }
+});
+
+test('governed calls on the Account profile go to /api/account/agent with the request\'s idempotency key', async () => {
+  for (const [name, path, key, body] of [
+    ['prepare_send_prepared', '/api/account/agent/actions/prepare', 'req-prepare-0001', { action: 'send', assetId: 'usdc', amountAtomic: '30000', destinationOwner: PAYEE }],
+    ['execute_pending', '/api/account/agent/transactions/3666b2d0-3136-4f18-b520-ab9c2b0ff507/execute', 'req-execute-0001', {}],
+    ['status_submitted', '/api/account/agent/transactions/3666b2d0-3136-4f18-b520-ab9c2b0ff507/status', '', null],
+    ['reconcile_advanced', '/api/account/agent/transactions/3666b2d0-3136-4f18-b520-ab9c2b0ff507/reconcile', '', {}],
+    ['history_page_1', '/api/account/agent/transactions/history?limit=1', '', null],
+  ]) {
+    const [operation, input] = GOVERNED[name];
+    const seen = [];
+    await callGovernedAssetBackend({ apiBase: API, secret: SECRET, operation, input, mcpSessionId: SESSION, now: NOW,
+      fetchImpl: captured(name, seen), profile: ACCOUNT_AGENT_API_PROFILE, normalize: normalizeAccountGovernedResult });
+    assert.equal(seen.length, 1, name);
+    assert.equal(seen[0].url, `${API}${path}`, name);
+    assert.equal(seen[0].init.headers['idempotency-key'], key || undefined, name);
+    assert.equal(seen[0].init.headers['x-internal-signature'], signatureOver(seen[0].init.method, path, key, body), name);
+    assert.equal(seen[0].init.body, body === null ? undefined : JSON.stringify(body), name);
+  }
+});
+
+test('the work report posts to /api/account/agent/work for Account sessions, signed over that path', async () => {
+  const input = WORK.work_accepted;
+  const seen = [];
+  await callAgentWorkReportBackend({ apiBase: API, secret: SECRET, input, mcpSessionId: SESSION, now: NOW, rail: 'account', fetchImpl: captured('work_accepted', seen) });
+  assert.equal(seen[0].url, `${API}${ACCOUNT_AGENT_WORK_PATH}`);
+  const parsed = { ...input, summary: input.summary };
+  assert.equal(seen[0].init.headers['x-internal-signature'], signatureOver('POST', ACCOUNT_AGENT_WORK_PATH, input.operationId, parsed));
+  assert.equal(seen[0].init.headers['idempotency-key'], input.operationId);
+  const vault = [];
+  await callAgentWorkReportBackend({ apiBase: API, secret: SECRET, input, mcpSessionId: SESSION, now: NOW, fetchImpl: captured('work_accepted', vault) });
+  assert.equal(vault[0].url, `${API}/api/passkey-vault/agents/self/work`);
+  await assert.rejects(callAgentWorkReportBackend({ apiBase: API, secret: SECRET, input, mcpSessionId: SESSION, now: NOW, rail: 'other' }), /invalid_agent_work_report_rail/);
+});
+
+test('the Account portfolio read is a signed GET of /api/account/agent/portfolio', async () => {
+  const seen = [];
+  await fetchAccountPortfolio({ sessionId: SESSION, secret: SECRET, now: () => NOW, fetchImpl: async (path, init) => { seen.push({ path, init }); return captured('portfolio')(path, init); } });
+  assert.equal(seen[0].path, ACCOUNT_AGENT_PORTFOLIO_PATH);
+  assert.equal(seen[0].init.method, 'GET');
+  assert.equal(seen[0].init.headers['x-internal-signature'], signatureOver('GET', ACCOUNT_AGENT_PORTFOLIO_PATH, '', null));
+});
+
+// ── Governed Send through the real MCP SDK ─────────────────────────────────
+
+async function connectAccount(t, fetchImpl) {
+  const server = new McpServer({ name: 'account-agent-captures', version: '1.0.0' });
+  installOpenToolContracts(server, { rail: 'account' });
+  for (const [operation, name] of Object.entries(GOVERNED_ASSET_TOOL_NAMES)) {
+    if (operation === 'authorize') continue;
+    registerOpenTool(server, name, { inputSchema: GOVERNED_ASSET_INPUT_SCHEMAS[operation] }, async (args) =>
+      buildAccountGovernedToolResult(await callGovernedAssetBackend({ apiBase: API, secret: SECRET, operation, input: args,
+        mcpSessionId: SESSION, now: NOW, fetchImpl: fetchImpl.current, profile: ACCOUNT_AGENT_API_PROFILE,
+        normalize: normalizeAccountGovernedResult })));
+  }
+  const governed = new Set(Object.values(GOVERNED_ASSET_TOOL_NAMES));
+  for (const name of OPEN_TOOL_NAMES.filter((tool) => !governed.has(tool))) {
+    registerOpenTool(server, name, { inputSchema: {} }, async () => ({ content: [{ type: 'text', text: '{}' }] }));
+  }
+  finalizeOpenToolContracts(server);
+  const client = new Client({ name: 'account-agent-captures-client', version: '1.0.0' });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  t.after(async () => { await client.close(); await server.close(); });
+  await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+  const listed = new Map((await client.listTools()).tools.map((tool) => [tool.name, tool]));
+  return { client, listed };
+}
+
+const factsOf = (name) => {
+  const body = states[name].body;
+  const business = body.business ?? body.statusAfter ?? body.items?.[0] ?? body;
+  return [
+    body.status ?? body.statusAfter?.status, body.code, body.error, body.reason, body.transactionSignature,
+    body.statusAfter?.transactionSignature, ...(body.items ?? []).map((item) => item.transactionSignature),
+    business.amountAtomic ? `${Number(business.amountAtomic) / 1e6} USDC` : null,
+    business.destinationOwner, body.intentId,
+  ].filter((fact) => typeof fact === 'string');
+};
+
+test('every governed capture answers through the real SDK with its facts, validated against the listed schema', async (t) => {
+  const fetchImpl = { current: null };
+  const { client, listed } = await connectAccount(t, fetchImpl);
+  for (const [name, [operation, input]] of Object.entries(GOVERNED)) {
+    fetchImpl.current = captured(name);
+    const tool = GOVERNED_ASSET_TOOL_NAMES[operation];
+    const result = await client.callTool({ name: tool, arguments: input });
+    const text = result.content.map((block) => block.text).join('\n');
+    assert.ok(result.structuredContent?.presentation, `${name} keeps its presentation`);
+    assert.doesNotMatch(text, /governed_backend_response_invalid/, `${name} fits the Account contract`);
+    for (const fact of factsOf(name)) assert.ok(text.includes(fact), `${name} text lacks ${fact}:\n${text}`);
+    const validate = new AjvJsonSchemaValidator().getValidator(listed.get(tool).outputSchema);
+    const validation = validate(result.structuredContent);
+    assert.equal(validation.valid, true, `${name}: ${validation.errorMessage}`);
+    const success = !states[name].body.error && states[name].httpStatus < 300 || name === 'reconcile_not_required';
+    if (success) {
+      const { presentation: _shown, ...detail } = result.structuredContent;
+      assert.deepEqual(detail, states[name].body, `${name} keeps the exact answer`);
+    } else {
+      assert.deepEqual(Object.keys(result.structuredContent), ['presentation'], name);
+    }
+    assert.equal(result.isError === true, !success, name);
+  }
+});
+
+test('a busy Account is retryable with retryAfterMs, nothing was sent, and nothing retries it', async (t) => {
+  const fetchImpl = { current: null };
+  const { client } = await connectAccount(t, fetchImpl);
+  for (const name of ['execute_busy_pending', 'execute_busy_locked']) {
+    const seen = [];
+    fetchImpl.current = captured(name, seen);
+    const [, input] = GOVERNED[name];
+    const result = await client.callTool({ name: 'dexter_execute_asset_action', arguments: input });
+    assert.equal(seen.length, 1, 'one request, no automatic retry');
+    const shown = result.structuredContent.presentation;
+    assert.equal(result.isError, true);
+    assert.equal(shown.code, 'account_busy');
+    assert.equal(shown.retryable, true);
+    assert.equal(shown.retryAfterMs, 2000);
+    assert.match(shown.summary, /was not sent/);
+    assert.deepEqual(shown.nextActions[0], { action: 'retry_same_request', operationId: input.operationId, intentId: input.intentId,
+      retryAfterMs: 2000, reason: shown.nextActions[0].reason });
+  }
+});
+
+test('Buy and Sell on the Account return the plain refusal and nothing else', async (t) => {
+  const fetchImpl = { current: null };
+  const { client } = await connectAccount(t, fetchImpl);
+  for (const name of ['prepare_buy_refused', 'prepare_sell_refused']) {
+    fetchImpl.current = captured(name);
+    const result = await client.callTool({ name: 'dexter_prepare_asset_action', arguments: GOVERNED[name][1] });
+    const shown = result.structuredContent.presentation;
+    assert.equal(result.isError, true);
+    assert.equal(shown.status, 'refused');
+    assert.equal(shown.code, 'account_action_unavailable');
+    assert.equal(shown.reason, 'swap_fee_not_in_program');
+    assert.equal(shown.retryable, false);
+    assert.equal(shown.intentId, undefined);
+  }
+});
+
+test('prepared Send leads to one Execute of the same intent; confirmed leads to the Account holdings', async (t) => {
+  const fetchImpl = { current: captured('prepare_send_prepared') };
+  const { client } = await connectAccount(t, fetchImpl);
+  const prepared = (await client.callTool({ name: 'dexter_prepare_asset_action', arguments: GOVERNED.prepare_send_prepared[1] })).structuredContent.presentation;
+  assert.deepEqual(prepared.nextActions[0].arguments, { operationId: `execute:${SOME_INTENT}`, intentId: SOME_INTENT });
+  assert.deepEqual(prepared.preview.amount, { amount: '0.03', symbol: 'USDC', amountAtomic: '30000', decimals: 6 });
+  assert.equal(prepared.preview.totalRemaining.amount, '0.05');
+  fetchImpl.current = captured('execute_confirmed');
+  const confirmed = (await client.callTool({ name: 'dexter_execute_asset_action', arguments: GOVERNED.execute_confirmed[1] })).structuredContent.presentation;
+  assert.equal(confirmed.finality, 'finalized');
+  assert.equal(confirmed.nextActions[0].tool, 'dexter_account_portfolio');
+});
+
+test('answers that do not fit the Account contract are withheld, and the Vault contract stays unchanged', () => {
+  const [operation, input] = GOVERNED.execute_confirmed;
+  const fit = (body, httpStatus = 200) => normalizeAccountGovernedResult({ operation, input, httpStatus, body }).body.response.namespace;
+  const base = states.execute_confirmed.body;
+  assert.equal(fit(base), 'dexter-governed-agent-execute/v1');
+  for (const [label, body, status] of [
+    ['wrong status code', base, 202],
+    ['confirmed without a successful execution', { ...base, business: { ...base.business, executionSucceeded: null } }, 200],
+    ['other intent', { ...base, intentId: SOME_INTENT, operationId: `intent:${SOME_INTENT}` }, 200],
+    ['Vault field', { ...base, attribution: { ...base.attribution, wallet: { ...base.attribution.wallet, vaultPda: PAYEE } } }, 200],
+    ['missing field', (({ evidenceDigest: _drop, ...rest }) => rest)(base), 200],
+  ]) {
+    assert.equal(fit(body, status), 'opendexter-governed-backend-failure/v1', label);
+  }
+  const { digest: _digest, ...reconcileUnsigned } = states.reconcile_advanced.body;
+  assert.equal(normalizeAccountGovernedResult({ operation: 'reconcile', input: GOVERNED.reconcile_advanced[1], httpStatus: 200,
+    body: { ...reconcileUnsigned, digest: 'a'.repeat(64) } }).body.response.namespace, 'opendexter-governed-backend-failure/v1');
+  // The Vault normalizer still refuses an Account answer.
+  for (const name of ['prepare_send_prepared', 'execute_confirmed', 'status_confirmed', 'history']) {
+    const [op, args] = GOVERNED[name];
+    assert.equal(normalizeGovernedAssetResult({ operation: op, input: args, httpStatus: 200, body: states[name].body }).body.namespace,
+      'opendexter-governed-backend-failure/v1', name);
+  }
+});
+
+test('Account sessions register the governed tools with Account contracts; Vault sessions keep theirs', () => {
+  for (const [operation, name] of Object.entries(GOVERNED_ASSET_TOOL_NAMES)) {
+    if (operation === 'authorize') continue;
+    assert.equal(openToolContractFor(name, 'account').outputSchema, ACCOUNT_PRESENTED_OUTPUT_SCHEMAS[operation]);
+    assert.equal(openToolContractFor(name, 'vault'), OPEN_TOOL_CONTRACTS[name]);
+  }
+  const description = openToolContractFor('dexter_prepare_asset_action', 'account').description;
+  assert.match(description, /USDC Send/);
+  assert.doesNotMatch(description, /\b(?:Buy|Sell|stock|dexter_wallet)/);
+  assert.throws(() => installOpenToolContracts({ registerTool() {} }, { rail: 'other' }), /invalid_open_tool_rail/);
+});
+
+test('an Account answer on a Vault session fails the Vault result policy, and the reverse', () => {
+  const [operation, input] = GOVERNED.execute_confirmed;
+  const account = buildAccountGovernedToolResult(normalizeAccountGovernedResult({ operation, input, httpStatus: 200, body: states.execute_confirmed.body }));
+  assert.throws(() => applyOpenToolResultPolicy('dexter_execute_asset_action', account));
+  assert.equal(applyOpenToolResultPolicy('dexter_execute_asset_action', account, { rail: 'account' }).isError, false);
+});
+
+// ── Work report ──────────────────────────────────────────────────────────────
+
+test('every work-report capture keeps its acknowledgement or error through the real client and builder', async () => {
+  for (const [name, input] of Object.entries(WORK)) {
+    const body = await callAgentWorkReportBackend({ apiBase: API, secret: SECRET, input, mcpSessionId: SESSION, now: NOW, rail: 'account', fetchImpl: captured(name) });
+    assert.deepEqual(body, states[name].body, name);
+    const result = buildAgentWorkReportModelResult({ input, result: body });
+    assert.equal(result.isError === true, states[name].httpStatus !== 200, name);
+    if (body.code) assert.equal(result.structuredContent.code, body.code, name);
+  }
+});
+
+// ── Portfolio ────────────────────────────────────────────────────────────────
+
+test('the Account portfolio keeps every holding and custody record; failures say why', async () => {
+  const portfolio = projectAccountPortfolio(200, states.portfolio.body);
+  assert.equal(portfolio.ok, true);
+  assert.deepEqual(portfolio.account, states.portfolio.body.account);
+  assert.equal(portfolio.portfolio.walletAddress, states.portfolio.body.account.walletAddress);
+  assert.deepEqual(portfolio.portfolio.holdings.map((h) => [h.mint, h.amountRaw, h.displayAmount]),
+    states.portfolio.body.portfolio.holdings.map((h) => [h.mint, h.amountRaw, h.displayAmount]));
+  // Recorded on a local cluster, the snapshot still reads solana-mainnet (API FEATURE MOVE's known issue).
+  assert.equal(portfolio.portfolio.network, 'solana-mainnet');
+  const call = async (result) => {
+    let handler;
+    const server = { registerTool(_name, _config, fn) { handler = fn; return {}; } };
+    installOpenToolContracts(server, { rail: 'account' });
+    registerOpenTool(server, 'dexter_account_portfolio', { inputSchema: {} }, async () => result);
+    return handler({}, { requestId: 'r1' });
+  };
+  const ok = await call({ content: [{ type: 'text', text: JSON.stringify(portfolio) }], structuredContent: portfolio });
+  const text = ok.content[0].text;
+  for (const fact of ['0.001', 'SOL', '2.5', 'Cust111111111111111111111111111111111111111', 'accounted cash 2500000', states.portfolio.body.account.principal]) {
+    assert.ok(text.includes(fact), `portfolio text lacks ${fact}`);
+  }
+  assert.ok(OPEN_TOOL_CONTRACTS.dexter_account_portfolio.outputSchema.safeParse(ok.structuredContent).success);
+  for (const [name, error] of [['portfolio_unauthenticated', 'agent_runtime_auth_invalid'], ['portfolio_no_connection', 'live_binding_not_found']]) {
+    const failed = projectAccountPortfolio(states[name].httpStatus, states[name].body);
+    assert.equal(failed.ok, false);
+    assert.equal(failed.error, error);
+    assert.equal(failed.retryable, false);
+  }
+  const mismatched = structuredClone(states.portfolio.body);
+  mismatched.account.walletAddress = PAYEE;
+  assert.equal(projectAccountPortfolio(200, mismatched).error, 'portfolio_response_invalid');
+  assert.equal(withOpenResultText('dexter_account_portfolio', { content: [], structuredContent: projectAccountPortfolio(503, null) }).content[0].text.includes('could not be read'), true);
+});
+
+test('the hosted server for an Account session lists Account governed contracts without the Vault widgets', async (t) => {
+  const { createOpenMcpServer } = await import('../open-mcp-server.mjs');
+  const { openToolNamesForRail } = await import('../lib/open-tool-contracts.mjs');
+  const list = async (rail) => {
+    const server = createOpenMcpServer({ includeResources: false, rail, listedToolNames: () => openToolNamesForRail(rail) });
+    const client = new Client({ name: `hosted-${rail}`, version: '1.0.0' });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    t.after(async () => { await client.close(); await server.close(); });
+    await Promise.all([client.connect(a), server.connect(b)]);
+    return new Map((await client.listTools()).tools.map((tool) => [tool.name, tool]));
+  };
+  const account = await list('account');
+  const vault = await list('vault');
+  assert.equal(account.has('dexter_account_portfolio'), true);
+  assert.equal(account.get('dexter_account_portfolio').title, 'Dexter Account Portfolio');
+  assert.equal(vault.has('dexter_account_portfolio'), false);
+  const prepare = account.get('dexter_prepare_asset_action');
+  assert.equal(prepare.description, openToolContractFor('dexter_prepare_asset_action', 'account').description);
+  assert.equal(prepare._meta['openai/outputTemplate'], undefined);
+  assert.notEqual(vault.get('dexter_prepare_asset_action')._meta['openai/outputTemplate'], undefined);
+  assert.equal(vault.get('dexter_prepare_asset_action').description, OPEN_TOOL_CONTRACTS.dexter_prepare_asset_action.description);
+  assert.notDeepEqual(prepare.outputSchema, vault.get('dexter_prepare_asset_action').outputSchema);
+});

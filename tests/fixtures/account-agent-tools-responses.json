@@ -1,0 +1,1732 @@
+{
+  "schema": "dexter-api-account-agent-tool-responses/v1",
+  "source": "src/account/__tests__/accountAgentActions.pg.test.ts (real routes, recorded standing-grant chain, test Postgres)",
+  "note": "body is the exact JSON dexter-api sent; httpStatus is its HTTP status",
+  "states": {
+    "work_accepted": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-agent-work-report-ack/v1",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "replayed": false,
+        "report": {
+          "reportId": "11111111-1111-4111-8111-111111111111",
+          "revision": 1,
+          "state": "working",
+          "summary": "Pricing a refill",
+          "source": "agent_report",
+          "observedAt": "2026-12-01T03:04:57.825Z",
+          "expiresAt": "2026-12-01T03:09:57.825Z"
+        }
+      }
+    },
+    "work_replayed": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-agent-work-report-ack/v1",
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "replayed": true,
+        "report": {
+          "reportId": "11111111-1111-4111-8111-111111111111",
+          "revision": 1,
+          "state": "working",
+          "summary": "Pricing a refill",
+          "source": "agent_report",
+          "observedAt": "2026-12-01T03:04:57.825Z",
+          "expiresAt": "2026-12-01T03:09:57.825Z"
+        }
+      }
+    },
+    "work_revision_conflict": {
+      "httpStatus": 409,
+      "body": {
+        "namespace": "dexter-agent-work-report-error/v1",
+        "code": "agent_work_revision_conflict",
+        "retryable": false,
+        "operationId": "22222222-2222-4222-8222-222222222222",
+        "retryWithSameOperationOnly": false,
+        "currentRevision": 1,
+        "currentReport": {
+          "reportId": "11111111-1111-4111-8111-111111111111",
+          "revision": 1,
+          "state": "working",
+          "summary": "Pricing a refill",
+          "source": "agent_report",
+          "observedAt": "2026-12-01T03:04:57.825Z",
+          "expiresAt": "2026-12-01T03:09:57.825Z"
+        }
+      }
+    },
+    "work_idempotency_conflict": {
+      "httpStatus": 409,
+      "body": {
+        "namespace": "dexter-agent-work-report-error/v1",
+        "code": "agent_work_idempotency_conflict",
+        "retryable": false,
+        "operationId": "11111111-1111-4111-8111-111111111111",
+        "retryWithSameOperationOnly": false,
+        "currentRevision": null,
+        "currentReport": null
+      }
+    },
+    "work_unauthenticated": {
+      "httpStatus": 401,
+      "body": {
+        "namespace": "dexter-agent-work-report-error/v1",
+        "code": "agent_work_runtime_auth_invalid",
+        "retryable": false,
+        "operationId": "33333333-3333-4333-8333-333333333333",
+        "retryWithSameOperationOnly": false,
+        "currentRevision": null,
+        "currentReport": null
+      }
+    },
+    "work_no_connection": {
+      "httpStatus": 403,
+      "body": {
+        "namespace": "dexter-agent-work-report-error/v1",
+        "code": "agent_work_identity_invalid",
+        "retryable": false,
+        "operationId": "33333333-3333-4333-8333-333333333333",
+        "retryWithSameOperationOnly": false,
+        "currentRevision": null,
+        "currentReport": null
+      }
+    },
+    "work_invalid": {
+      "httpStatus": 400,
+      "body": {
+        "namespace": "dexter-agent-work-report-error/v1",
+        "code": "agent_work_invalid_request",
+        "retryable": false,
+        "operationId": "33333333-3333-4333-8333-333333333333",
+        "retryWithSameOperationOnly": false,
+        "currentRevision": null,
+        "currentReport": null
+      }
+    },
+    "prepare_send_prepared": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-agent-action/v1",
+        "requestId": "req-prepare-0001",
+        "executed": false,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "mcp-link-token",
+            "agentId": "link-token-actions-0001",
+            "linkTokenId": "link-token-actions-0001"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T03:04:58.389Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "status": "prepared",
+        "intentId": "5806a6e4-cf37-4a77-9636-28da189ee79b",
+        "planId": "5806a6e4-cf37-4a77-9636-28da189ee79b",
+        "replayed": false,
+        "approval": {
+          "status": "not-required",
+          "reasons": []
+        },
+        "effectiveExpiresAt": "2026-12-01T03:09:58.437Z",
+        "authoritySnapshotDigest": "2e2dfef5e67a7271b9c9984100025a733b4c763d59ef1e1b714991580321ea32",
+        "preview": {
+          "action": "send",
+          "assetId": "usdc",
+          "symbol": "USDC",
+          "amountAtomic": "30000",
+          "requestAmountKind": "input",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "mint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "perPaymentAtomic": "30000",
+          "totalRemainingAtomic": "50000"
+        },
+        "account": null,
+        "execution": {
+          "status": "not-executed",
+          "signed": false,
+          "submitted": false
+        }
+      }
+    },
+    "prepare_send_replayed": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-agent-action/v1",
+        "requestId": "req-prepare-0001",
+        "executed": false,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "mcp-link-token",
+            "agentId": "link-token-actions-0001",
+            "linkTokenId": "link-token-actions-0001"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T03:04:58.389Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "status": "prepared",
+        "intentId": "5806a6e4-cf37-4a77-9636-28da189ee79b",
+        "planId": "5806a6e4-cf37-4a77-9636-28da189ee79b",
+        "replayed": true,
+        "approval": {
+          "status": "not-required",
+          "reasons": []
+        },
+        "effectiveExpiresAt": "2026-12-01T03:09:58.437Z",
+        "authoritySnapshotDigest": "2e2dfef5e67a7271b9c9984100025a733b4c763d59ef1e1b714991580321ea32",
+        "preview": {
+          "action": "send",
+          "assetId": "usdc",
+          "symbol": "USDC",
+          "amountAtomic": "30000",
+          "requestAmountKind": "input",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "mint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "perPaymentAtomic": "30000",
+          "totalRemainingAtomic": "50000"
+        },
+        "account": null,
+        "execution": {
+          "status": "not-executed",
+          "signed": false,
+          "submitted": false
+        }
+      }
+    },
+    "prepare_idempotency_conflict": {
+      "httpStatus": 409,
+      "body": {
+        "namespace": "dexter-governed-agent-http-refusal/v1",
+        "status": "refused",
+        "code": "idempotency_conflict",
+        "explanation": "This Idempotency-Key already belongs to a request with different terms.",
+        "executed": false,
+        "signed": false,
+        "submitted": false,
+        "settlementFinalized": false
+      }
+    },
+    "prepare_buy_refused": {
+      "httpStatus": 422,
+      "body": {
+        "error": "account_action_unavailable",
+        "reason": "swap_fee_not_in_program"
+      }
+    },
+    "prepare_sell_refused": {
+      "httpStatus": 422,
+      "body": {
+        "error": "account_action_unavailable",
+        "reason": "swap_fee_not_in_program"
+      }
+    },
+    "prepare_destination_refused": {
+      "httpStatus": 422,
+      "body": {
+        "namespace": "dexter-governed-agent-action/v1",
+        "requestId": "req-prepare-0004",
+        "executed": false,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "mcp-link-token",
+            "agentId": "link-token-actions-0001",
+            "linkTokenId": "link-token-actions-0001"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T03:04:58.389Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [
+            "destination_not_permitted"
+          ],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "status": "refused",
+        "code": "destination_not_permitted",
+        "explanation": "The permission pays one destination, and this is not it.",
+        "retryable": false
+      }
+    },
+    "prepare_memo_refused": {
+      "httpStatus": 422,
+      "body": {
+        "namespace": "dexter-governed-agent-http-refusal/v1",
+        "status": "refused",
+        "code": "memo_not_supported",
+        "explanation": "An Account send carries no memo.",
+        "executed": false,
+        "signed": false,
+        "submitted": false,
+        "settlementFinalized": false
+      }
+    },
+    "prepare_unauthenticated": {
+      "httpStatus": 401,
+      "body": {
+        "namespace": "dexter-governed-agent-http-refusal/v1",
+        "status": "refused",
+        "code": "authenticated_runtime_binding_required",
+        "explanation": "An authenticated OpenDexter runtime binding is required.",
+        "executed": false,
+        "signed": false,
+        "submitted": false,
+        "settlementFinalized": false
+      }
+    },
+    "prepare_no_connection": {
+      "httpStatus": 403,
+      "body": {
+        "namespace": "dexter-governed-agent-http-refusal/v1",
+        "status": "refused",
+        "code": "agent_connection_inactive",
+        "explanation": "This session has no live Account connection.",
+        "executed": false,
+        "signed": false,
+        "submitted": false,
+        "settlementFinalized": false
+      }
+    },
+    "prepare_identity_field": {
+      "httpStatus": 400,
+      "body": {
+        "namespace": "dexter-governed-agent-http-refusal/v1",
+        "status": "refused",
+        "code": "invalid_request",
+        "explanation": "The request contains an invalid or identity-selecting field.",
+        "executed": false,
+        "signed": false,
+        "submitted": false,
+        "settlementFinalized": false
+      }
+    },
+    "execute_pending": {
+      "httpStatus": 202,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "status": "pending",
+        "requestId": "req-execute-0001",
+        "intentId": "3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationId": "intent:3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
+        "attemptId": null,
+        "transactionSignature": "3vVJU3dpJE35VR1pmKqP1D1JyTSnYrhMWkKChAr9kZqNMVWA6SBn6BZQYhyDeMkaF8Xp2cJj6BBPe3CW3eLYyMBg",
+        "executed": true,
+        "code": null,
+        "explanation": null,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "mcp-link-token",
+            "agentId": "link-token-actions-0001",
+            "linkTokenId": "link-token-actions-0001"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T03:04:58.990Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "submitted",
+          "settlement": "submission-pending",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": true
+          },
+          "reconciliation": {
+            "required": true,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": "dea4c16da2bbf709470649192d97c098ed4afaf0eb8685eeaa3c251cd46b3181"
+      }
+    },
+    "execute_repeat": {
+      "httpStatus": 202,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "status": "pending",
+        "requestId": "req-execute-0002",
+        "intentId": "3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationId": "intent:3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
+        "attemptId": null,
+        "transactionSignature": "3vVJU3dpJE35VR1pmKqP1D1JyTSnYrhMWkKChAr9kZqNMVWA6SBn6BZQYhyDeMkaF8Xp2cJj6BBPe3CW3eLYyMBg",
+        "executed": true,
+        "code": null,
+        "explanation": null,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "mcp-link-token",
+            "agentId": "link-token-actions-0001",
+            "linkTokenId": "link-token-actions-0001"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T03:04:58.990Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "submitted",
+          "settlement": "submission-pending",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": true
+          },
+          "reconciliation": {
+            "required": true,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": "dea4c16da2bbf709470649192d97c098ed4afaf0eb8685eeaa3c251cd46b3181"
+      }
+    },
+    "status_submitted": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-transaction-status/v1",
+        "intentId": "3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationId": "intent:3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
+        "attemptId": null,
+        "requestId": "req-prepare-0001",
+        "action": "send",
+        "assetId": "usdc",
+        "assetMint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+        "tokenProgram": "spl-token",
+        "amountAtomic": "30000",
+        "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+        "protocolId": "spl-transfer",
+        "wallet": {
+          "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+          "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+        },
+        "actor": "agent",
+        "runtime": {
+          "principalSource": "mcp-link-token",
+          "linkTokenId": "link-token-actions-0001",
+          "surfaceBindingDigest": null
+        },
+        "agentId": "link-token-actions-0001",
+        "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+        "grantRevision": null,
+        "grantRevisionDigest": null,
+        "grantRuleId": null,
+        "authorityIdentity": {
+          "authorityNamespace": "account-spending-permission",
+          "permissionId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3"
+        },
+        "policyDecision": "allowed",
+        "escalationReasons": [],
+        "authorityExpiresAt": "2026-12-02T03:04:58.990Z",
+        "ownerDecision": {
+          "required": false,
+          "status": "not-required",
+          "reason": null,
+          "decidedAt": null
+        },
+        "status": "submitted",
+        "ledgerState": "broadcast",
+        "stateVersion": 5,
+        "createdAt": "2026-12-01T03:04:59.268Z",
+        "lastActivityAt": "2026-12-01T03:05:00.067Z",
+        "transactionSignature": "3vVJU3dpJE35VR1pmKqP1D1JyTSnYrhMWkKChAr9kZqNMVWA6SBn6BZQYhyDeMkaF8Xp2cJj6BBPe3CW3eLYyMBg",
+        "submitted": true,
+        "landingProof": false,
+        "definitiveNonlandingProof": false,
+        "executionSucceeded": null,
+        "confirmationSlot": null,
+        "confirmationCommitment": null,
+        "settlementFinalized": false,
+        "reconciliationRequired": true,
+        "canReconcile": true,
+        "reconciliationKind": "account-operation-readback",
+        "reconciliationEvidenceDigest": null,
+        "refusalSource": null,
+        "refusalCode": null,
+        "receiptPhases": [],
+        "replay": {
+          "statusReadSafe": true,
+          "reconcileSameAttemptOnly": true,
+          "executeFromStatusForbidden": true
+        }
+      }
+    },
+    "reconcile_advanced": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-agent-reconcile/v1",
+        "outcome": "advanced",
+        "phase": "final",
+        "intentId": "3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationId": "intent:3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "attemptId": null,
+        "mutated": true,
+        "stateVersionBefore": 5,
+        "code": null,
+        "explanation": "The outcome is now proven from the chain.",
+        "statusAfter": {
+          "namespace": "dexter-governed-transaction-status/v1",
+          "intentId": "3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+          "operationId": "intent:3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+          "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
+          "attemptId": null,
+          "requestId": "req-prepare-0001",
+          "action": "send",
+          "assetId": "usdc",
+          "assetMint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "tokenProgram": "spl-token",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+          },
+          "actor": "agent",
+          "runtime": {
+            "principalSource": "mcp-link-token",
+            "linkTokenId": "link-token-actions-0001",
+            "surfaceBindingDigest": null
+          },
+          "agentId": "link-token-actions-0001",
+          "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+          "grantRevision": null,
+          "grantRevisionDigest": null,
+          "grantRuleId": null,
+          "authorityIdentity": {
+            "authorityNamespace": "account-spending-permission",
+            "permissionId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3"
+          },
+          "policyDecision": "allowed",
+          "escalationReasons": [],
+          "authorityExpiresAt": "2026-12-02T03:04:58.990Z",
+          "ownerDecision": {
+            "required": false,
+            "status": "not-required",
+            "reason": null,
+            "decidedAt": null
+          },
+          "status": "confirmed",
+          "ledgerState": "confirmed",
+          "stateVersion": 6,
+          "createdAt": "2026-12-01T03:04:59.268Z",
+          "lastActivityAt": "2026-12-01T03:05:00.493Z",
+          "transactionSignature": "4WzvPEfFREXeDxqPK1UozSDFuuDP4ZhUhPNBsh5YfwErECq42C192t9ALmBZa5yyHZHdWKMNsmTVJL986S6ecQ6A",
+          "submitted": true,
+          "landingProof": true,
+          "definitiveNonlandingProof": false,
+          "executionSucceeded": true,
+          "confirmationSlot": null,
+          "confirmationCommitment": "finalized",
+          "settlementFinalized": true,
+          "reconciliationRequired": false,
+          "canReconcile": false,
+          "reconciliationKind": null,
+          "reconciliationEvidenceDigest": null,
+          "refusalSource": null,
+          "refusalCode": null,
+          "receiptPhases": [],
+          "replay": {
+            "statusReadSafe": true,
+            "reconcileSameAttemptOnly": true,
+            "executeFromStatusForbidden": true
+          }
+        },
+        "digest": "8b0bd9eb38ea80077ff002b918dd0d9d8660c8ff900e3222115cbb744e17a3f7"
+      }
+    },
+    "reconcile_already_final": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-agent-reconcile/v1",
+        "outcome": "already-final",
+        "phase": "final",
+        "intentId": "3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationId": "intent:3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "attemptId": null,
+        "mutated": false,
+        "stateVersionBefore": 6,
+        "code": null,
+        "explanation": "The outcome was already final.",
+        "statusAfter": {
+          "namespace": "dexter-governed-transaction-status/v1",
+          "intentId": "3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+          "operationId": "intent:3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+          "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
+          "attemptId": null,
+          "requestId": "req-prepare-0001",
+          "action": "send",
+          "assetId": "usdc",
+          "assetMint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "tokenProgram": "spl-token",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+          },
+          "actor": "agent",
+          "runtime": {
+            "principalSource": "mcp-link-token",
+            "linkTokenId": "link-token-actions-0001",
+            "surfaceBindingDigest": null
+          },
+          "agentId": "link-token-actions-0001",
+          "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+          "grantRevision": null,
+          "grantRevisionDigest": null,
+          "grantRuleId": null,
+          "authorityIdentity": {
+            "authorityNamespace": "account-spending-permission",
+            "permissionId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3"
+          },
+          "policyDecision": "allowed",
+          "escalationReasons": [],
+          "authorityExpiresAt": "2026-12-02T03:04:58.990Z",
+          "ownerDecision": {
+            "required": false,
+            "status": "not-required",
+            "reason": null,
+            "decidedAt": null
+          },
+          "status": "confirmed",
+          "ledgerState": "confirmed",
+          "stateVersion": 6,
+          "createdAt": "2026-12-01T03:04:59.268Z",
+          "lastActivityAt": "2026-12-01T03:05:00.493Z",
+          "transactionSignature": "4WzvPEfFREXeDxqPK1UozSDFuuDP4ZhUhPNBsh5YfwErECq42C192t9ALmBZa5yyHZHdWKMNsmTVJL986S6ecQ6A",
+          "submitted": true,
+          "landingProof": true,
+          "definitiveNonlandingProof": false,
+          "executionSucceeded": true,
+          "confirmationSlot": null,
+          "confirmationCommitment": "finalized",
+          "settlementFinalized": true,
+          "reconciliationRequired": false,
+          "canReconcile": false,
+          "reconciliationKind": null,
+          "reconciliationEvidenceDigest": null,
+          "refusalSource": null,
+          "refusalCode": null,
+          "receiptPhases": [],
+          "replay": {
+            "statusReadSafe": true,
+            "reconcileSameAttemptOnly": true,
+            "executeFromStatusForbidden": true
+          }
+        },
+        "digest": "89b78829a25a698f40c13d9ef26e92c5f489881064ec4c3e5a14191745657933"
+      }
+    },
+    "execute_confirmed": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "status": "confirmed",
+        "requestId": "req-execute-0003",
+        "intentId": "3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationId": "intent:3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
+        "attemptId": null,
+        "transactionSignature": "4WzvPEfFREXeDxqPK1UozSDFuuDP4ZhUhPNBsh5YfwErECq42C192t9ALmBZa5yyHZHdWKMNsmTVJL986S6ecQ6A",
+        "executed": true,
+        "code": null,
+        "explanation": null,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "mcp-link-token",
+            "agentId": "link-token-actions-0001",
+            "linkTokenId": "link-token-actions-0001"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T03:04:58.990Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "confirmed",
+          "settlement": "landed",
+          "finality": "finalized",
+          "executionSucceeded": true,
+          "programError": false,
+          "refusalOrEscalationReasons": [],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": "1999246693440f3c2f2a8309a99516509d1526f0040615ebed3beb2f87980852"
+      }
+    },
+    "status_confirmed": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-transaction-status/v1",
+        "intentId": "3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationId": "intent:3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+        "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
+        "attemptId": null,
+        "requestId": "req-prepare-0001",
+        "action": "send",
+        "assetId": "usdc",
+        "assetMint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+        "tokenProgram": "spl-token",
+        "amountAtomic": "30000",
+        "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+        "protocolId": "spl-transfer",
+        "wallet": {
+          "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+          "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+        },
+        "actor": "agent",
+        "runtime": {
+          "principalSource": "mcp-link-token",
+          "linkTokenId": "link-token-actions-0001",
+          "surfaceBindingDigest": null
+        },
+        "agentId": "link-token-actions-0001",
+        "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+        "grantRevision": null,
+        "grantRevisionDigest": null,
+        "grantRuleId": null,
+        "authorityIdentity": {
+          "authorityNamespace": "account-spending-permission",
+          "permissionId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3"
+        },
+        "policyDecision": "allowed",
+        "escalationReasons": [],
+        "authorityExpiresAt": "2026-12-02T03:04:58.990Z",
+        "ownerDecision": {
+          "required": false,
+          "status": "not-required",
+          "reason": null,
+          "decidedAt": null
+        },
+        "status": "confirmed",
+        "ledgerState": "confirmed",
+        "stateVersion": 6,
+        "createdAt": "2026-12-01T03:04:59.268Z",
+        "lastActivityAt": "2026-12-01T03:05:00.493Z",
+        "transactionSignature": "4WzvPEfFREXeDxqPK1UozSDFuuDP4ZhUhPNBsh5YfwErECq42C192t9ALmBZa5yyHZHdWKMNsmTVJL986S6ecQ6A",
+        "submitted": true,
+        "landingProof": true,
+        "definitiveNonlandingProof": false,
+        "executionSucceeded": true,
+        "confirmationSlot": null,
+        "confirmationCommitment": "finalized",
+        "settlementFinalized": true,
+        "reconciliationRequired": false,
+        "canReconcile": false,
+        "reconciliationKind": null,
+        "reconciliationEvidenceDigest": null,
+        "refusalSource": null,
+        "refusalCode": null,
+        "receiptPhases": [],
+        "replay": {
+          "statusReadSafe": true,
+          "reconcileSameAttemptOnly": true,
+          "executeFromStatusForbidden": true
+        }
+      }
+    },
+    "reconcile_not_required": {
+      "httpStatus": 409,
+      "body": {
+        "namespace": "dexter-governed-agent-reconcile/v1",
+        "outcome": "not-required",
+        "phase": "none",
+        "intentId": "39bff2d8-6e98-4ebf-8013-e66d0b31e8a3",
+        "operationId": "intent:39bff2d8-6e98-4ebf-8013-e66d0b31e8a3",
+        "attemptId": null,
+        "mutated": false,
+        "stateVersionBefore": null,
+        "code": "reconciliation_not_required",
+        "explanation": "Nothing was sent for this intent, so there is nothing to reconcile.",
+        "statusAfter": {
+          "namespace": "dexter-governed-transaction-status/v1",
+          "intentId": "39bff2d8-6e98-4ebf-8013-e66d0b31e8a3",
+          "operationId": "intent:39bff2d8-6e98-4ebf-8013-e66d0b31e8a3",
+          "operationKey": null,
+          "attemptId": null,
+          "requestId": "req-prepare-0010",
+          "action": "send",
+          "assetId": "usdc",
+          "assetMint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "tokenProgram": "spl-token",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "actor": "agent",
+          "runtime": {
+            "principalSource": "mcp-link-token",
+            "linkTokenId": "link-token-actions-0001",
+            "surfaceBindingDigest": null
+          },
+          "agentId": "link-token-actions-0001",
+          "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+          "grantRevision": null,
+          "grantRevisionDigest": null,
+          "grantRuleId": null,
+          "authorityIdentity": {
+            "authorityNamespace": "account-spending-permission",
+            "permissionId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3"
+          },
+          "policyDecision": "allowed",
+          "escalationReasons": [],
+          "authorityExpiresAt": "2026-12-02T03:04:58.990Z",
+          "ownerDecision": {
+            "required": false,
+            "status": "not-required",
+            "reason": null,
+            "decidedAt": null
+          },
+          "status": "prepared",
+          "ledgerState": "prepared",
+          "stateVersion": null,
+          "createdAt": "2026-12-01T03:04:59.053Z",
+          "lastActivityAt": "2026-12-01T03:04:59.053Z",
+          "transactionSignature": null,
+          "submitted": false,
+          "landingProof": false,
+          "definitiveNonlandingProof": false,
+          "executionSucceeded": null,
+          "confirmationSlot": null,
+          "confirmationCommitment": null,
+          "settlementFinalized": false,
+          "reconciliationRequired": false,
+          "canReconcile": false,
+          "reconciliationKind": null,
+          "reconciliationEvidenceDigest": null,
+          "refusalSource": null,
+          "refusalCode": null,
+          "receiptPhases": [],
+          "replay": {
+            "statusReadSafe": true,
+            "reconcileSameAttemptOnly": true,
+            "executeFromStatusForbidden": true
+          }
+        },
+        "digest": "d83582b65e8809a3a84b74133ed706405972cec0aa6a0092cc2b257c10be3daa"
+      }
+    },
+    "status_prepared": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-transaction-status/v1",
+        "intentId": "39bff2d8-6e98-4ebf-8013-e66d0b31e8a3",
+        "operationId": "intent:39bff2d8-6e98-4ebf-8013-e66d0b31e8a3",
+        "operationKey": null,
+        "attemptId": null,
+        "requestId": "req-prepare-0010",
+        "action": "send",
+        "assetId": "usdc",
+        "assetMint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+        "tokenProgram": "spl-token",
+        "amountAtomic": "30000",
+        "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+        "protocolId": "spl-transfer",
+        "wallet": {
+          "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+          "walletAddress": null
+        },
+        "actor": "agent",
+        "runtime": {
+          "principalSource": "mcp-link-token",
+          "linkTokenId": "link-token-actions-0001",
+          "surfaceBindingDigest": null
+        },
+        "agentId": "link-token-actions-0001",
+        "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+        "grantRevision": null,
+        "grantRevisionDigest": null,
+        "grantRuleId": null,
+        "authorityIdentity": {
+          "authorityNamespace": "account-spending-permission",
+          "permissionId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3"
+        },
+        "policyDecision": "allowed",
+        "escalationReasons": [],
+        "authorityExpiresAt": "2026-12-02T03:04:58.990Z",
+        "ownerDecision": {
+          "required": false,
+          "status": "not-required",
+          "reason": null,
+          "decidedAt": null
+        },
+        "status": "prepared",
+        "ledgerState": "prepared",
+        "stateVersion": null,
+        "createdAt": "2026-12-01T03:04:59.053Z",
+        "lastActivityAt": "2026-12-01T03:04:59.053Z",
+        "transactionSignature": null,
+        "submitted": false,
+        "landingProof": false,
+        "definitiveNonlandingProof": false,
+        "executionSucceeded": null,
+        "confirmationSlot": null,
+        "confirmationCommitment": null,
+        "settlementFinalized": false,
+        "reconciliationRequired": false,
+        "canReconcile": false,
+        "reconciliationKind": null,
+        "reconciliationEvidenceDigest": null,
+        "refusalSource": null,
+        "refusalCode": null,
+        "receiptPhases": [],
+        "replay": {
+          "statusReadSafe": true,
+          "reconcileSameAttemptOnly": true,
+          "executeFromStatusForbidden": true
+        }
+      }
+    },
+    "history": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-transaction-history/v1",
+        "items": [
+          {
+            "namespace": "dexter-governed-transaction-status/v1",
+            "intentId": "3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+            "operationId": "intent:3666b2d0-3136-4f18-b520-ab9c2b0ff507",
+            "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
+            "attemptId": null,
+            "requestId": "req-prepare-0001",
+            "action": "send",
+            "assetId": "usdc",
+            "assetMint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+            "tokenProgram": "spl-token",
+            "amountAtomic": "30000",
+            "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+            "protocolId": "spl-transfer",
+            "wallet": {
+              "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+              "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+            },
+            "actor": "agent",
+            "runtime": {
+              "principalSource": "mcp-link-token",
+              "linkTokenId": "link-token-actions-0001",
+              "surfaceBindingDigest": null
+            },
+            "agentId": "link-token-actions-0001",
+            "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "grantRevision": null,
+            "grantRevisionDigest": null,
+            "grantRuleId": null,
+            "authorityIdentity": {
+              "authorityNamespace": "account-spending-permission",
+              "permissionId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3"
+            },
+            "policyDecision": "allowed",
+            "escalationReasons": [],
+            "authorityExpiresAt": "2026-12-02T03:04:58.990Z",
+            "ownerDecision": {
+              "required": false,
+              "status": "not-required",
+              "reason": null,
+              "decidedAt": null
+            },
+            "status": "confirmed",
+            "ledgerState": "confirmed",
+            "stateVersion": 6,
+            "createdAt": "2026-12-01T03:04:59.268Z",
+            "lastActivityAt": "2026-12-01T03:05:00.493Z",
+            "transactionSignature": "4WzvPEfFREXeDxqPK1UozSDFuuDP4ZhUhPNBsh5YfwErECq42C192t9ALmBZa5yyHZHdWKMNsmTVJL986S6ecQ6A",
+            "submitted": true,
+            "landingProof": true,
+            "definitiveNonlandingProof": false,
+            "executionSucceeded": true,
+            "confirmationSlot": null,
+            "confirmationCommitment": "finalized",
+            "settlementFinalized": true,
+            "reconciliationRequired": false,
+            "canReconcile": false,
+            "reconciliationKind": null,
+            "reconciliationEvidenceDigest": null,
+            "refusalSource": null,
+            "refusalCode": null,
+            "receiptPhases": [],
+            "replay": {
+              "statusReadSafe": true,
+              "reconcileSameAttemptOnly": true,
+              "executeFromStatusForbidden": true
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "history_page_1": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-transaction-history/v1",
+        "items": [
+          {
+            "namespace": "dexter-governed-transaction-status/v1",
+            "intentId": null,
+            "operationId": "op-history-send-1",
+            "operationKey": "6954677ecf81180cbe16b07225d78875cc925da6652b87471ae884a7d09e50cb",
+            "attemptId": null,
+            "requestId": "op-history-send-1",
+            "action": "send",
+            "assetId": "usdc",
+            "assetMint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+            "tokenProgram": "spl-token",
+            "amountAtomic": "30000",
+            "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+            "protocolId": "spl-transfer",
+            "wallet": {
+              "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+              "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+            },
+            "actor": "agent",
+            "runtime": {
+              "principalSource": "mcp-link-token",
+              "linkTokenId": "link-token-actions-0001",
+              "surfaceBindingDigest": null
+            },
+            "agentId": "link-token-actions-0001",
+            "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "grantRevision": null,
+            "grantRevisionDigest": null,
+            "grantRuleId": null,
+            "authorityIdentity": {
+              "authorityNamespace": "account-spending-permission",
+              "permissionId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3"
+            },
+            "policyDecision": "allowed",
+            "escalationReasons": [],
+            "authorityExpiresAt": "2026-12-02T03:05:00.990Z",
+            "ownerDecision": {
+              "required": false,
+              "status": "not-required",
+              "reason": null,
+              "decidedAt": null
+            },
+            "status": "submitted",
+            "ledgerState": "broadcast",
+            "stateVersion": 5,
+            "createdAt": "2026-12-01T03:05:02.270Z",
+            "lastActivityAt": "2026-12-01T03:05:03.149Z",
+            "transactionSignature": "5y1tG7iWL6qk7ZYQJrHbFhjrW7GrJxA9LfbvfocrvFTvhkeyRafALmXxpCSNpStk9UApM5BwBqqfQbWXB1fkEZPS",
+            "submitted": true,
+            "landingProof": false,
+            "definitiveNonlandingProof": false,
+            "executionSucceeded": null,
+            "confirmationSlot": null,
+            "confirmationCommitment": null,
+            "settlementFinalized": false,
+            "reconciliationRequired": true,
+            "canReconcile": true,
+            "reconciliationKind": "account-operation-readback",
+            "reconciliationEvidenceDigest": null,
+            "refusalSource": null,
+            "refusalCode": null,
+            "receiptPhases": [],
+            "replay": {
+              "statusReadSafe": true,
+              "reconcileSameAttemptOnly": true,
+              "executeFromStatusForbidden": true
+            }
+          }
+        ],
+        "nextCursor": "WyIyMDI2LTEyLTAxIDAzOjA1OjAyLjI3OTMxMSswMCIsIm9wLWhpc3Rvcnktc2VuZC0xIl0"
+      }
+    },
+    "history_page_2": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-transaction-history/v1",
+        "items": [
+          {
+            "namespace": "dexter-governed-transaction-status/v1",
+            "intentId": "f3e5b6d7-eda8-4c44-9544-33291c4dd9c2",
+            "operationId": "intent:f3e5b6d7-eda8-4c44-9544-33291c4dd9c2",
+            "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
+            "attemptId": null,
+            "requestId": "req-prepare-0001",
+            "action": "send",
+            "assetId": "usdc",
+            "assetMint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+            "tokenProgram": "spl-token",
+            "amountAtomic": "30000",
+            "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+            "protocolId": "spl-transfer",
+            "wallet": {
+              "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+              "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+            },
+            "actor": "agent",
+            "runtime": {
+              "principalSource": "mcp-link-token",
+              "linkTokenId": "link-token-actions-0001",
+              "surfaceBindingDigest": null
+            },
+            "agentId": "link-token-actions-0001",
+            "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "grantRevision": null,
+            "grantRevisionDigest": null,
+            "grantRuleId": null,
+            "authorityIdentity": {
+              "authorityNamespace": "account-spending-permission",
+              "permissionId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3"
+            },
+            "policyDecision": "allowed",
+            "escalationReasons": [],
+            "authorityExpiresAt": "2026-12-02T03:05:00.990Z",
+            "ownerDecision": {
+              "required": false,
+              "status": "not-required",
+              "reason": null,
+              "decidedAt": null
+            },
+            "status": "submitted",
+            "ledgerState": "broadcast",
+            "stateVersion": 5,
+            "createdAt": "2026-12-01T03:05:01.214Z",
+            "lastActivityAt": "2026-12-01T03:05:02.060Z",
+            "transactionSignature": "3vVJU3dpJE35VR1pmKqP1D1JyTSnYrhMWkKChAr9kZqNMVWA6SBn6BZQYhyDeMkaF8Xp2cJj6BBPe3CW3eLYyMBg",
+            "submitted": true,
+            "landingProof": false,
+            "definitiveNonlandingProof": false,
+            "executionSucceeded": null,
+            "confirmationSlot": null,
+            "confirmationCommitment": null,
+            "settlementFinalized": false,
+            "reconciliationRequired": true,
+            "canReconcile": true,
+            "reconciliationKind": "account-operation-readback",
+            "reconciliationEvidenceDigest": null,
+            "refusalSource": null,
+            "refusalCode": null,
+            "receiptPhases": [],
+            "replay": {
+              "statusReadSafe": true,
+              "reconcileSameAttemptOnly": true,
+              "executeFromStatusForbidden": true
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "history_invalid_cursor": {
+      "httpStatus": 400,
+      "body": {
+        "namespace": "dexter-governed-agent-http-refusal/v1",
+        "status": "refused",
+        "code": "invalid_history_request",
+        "explanation": "The history limit or cursor is malformed.",
+        "executed": false,
+        "signed": false,
+        "submitted": false,
+        "settlementFinalized": false
+      }
+    },
+    "prepare_authority_used": {
+      "httpStatus": 422,
+      "body": {
+        "namespace": "dexter-governed-agent-action/v1",
+        "requestId": "req-prepare-0011",
+        "executed": false,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "mcp-link-token",
+            "agentId": "link-token-actions-0001",
+            "linkTokenId": "link-token-actions-0001"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T03:05:04.146Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [
+            "agent_authority_unavailable"
+          ],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "status": "refused",
+        "code": "agent_authority_unavailable",
+        "explanation": "The Account's permission for this agent can't spend now (minimum-interval).",
+        "retryable": false
+      }
+    },
+    "execute_refused_permission_used": {
+      "httpStatus": 422,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "status": "refused",
+        "requestId": "req-execute-0011",
+        "intentId": "b204afce-e2e2-4855-a8be-09f5815219b3",
+        "operationId": "intent:b204afce-e2e2-4855-a8be-09f5815219b3",
+        "operationKey": null,
+        "attemptId": null,
+        "transactionSignature": null,
+        "executed": false,
+        "code": "WALLET_SEND_PERMISSION_UNAVAILABLE",
+        "explanation": "The Account refused the send (WALLET_SEND_PERMISSION_UNAVAILABLE).",
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "mcp-link-token",
+            "agentId": "link-token-actions-0001",
+            "linkTokenId": "link-token-actions-0001"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T03:05:04.146Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [
+            "WALLET_SEND_PERMISSION_UNAVAILABLE"
+          ],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": null
+      }
+    },
+    "execute_busy_pending": {
+      "httpStatus": 503,
+      "headers": {
+        "retry-after": "2"
+      },
+      "body": {
+        "error": "account_busy",
+        "retryable": true
+      }
+    },
+    "execute_busy_locked": {
+      "httpStatus": 503,
+      "headers": {
+        "retry-after": "2"
+      },
+      "body": {
+        "error": "account_busy",
+        "retryable": true
+      }
+    },
+    "execute_after_expired_pending": {
+      "httpStatus": 202,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "status": "pending",
+        "requestId": "req-execute-0031",
+        "intentId": "41b878d9-0b0c-44e0-b18b-2969a9105913",
+        "operationId": "intent:41b878d9-0b0c-44e0-b18b-2969a9105913",
+        "operationKey": "6954677ecf81180cbe16b07225d78875cc925da6652b87471ae884a7d09e50cb",
+        "attemptId": null,
+        "transactionSignature": "5y1tG7iWL6qk7ZYQJrHbFhjrW7GrJxA9LfbvfocrvFTvhkeyRafALmXxpCSNpStk9UApM5BwBqqfQbWXB1fkEZPS",
+        "executed": true,
+        "code": null,
+        "explanation": null,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "mcp-link-token",
+            "agentId": "link-token-actions-0001",
+            "linkTokenId": "link-token-actions-0001"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T03:05:07.096Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "submitted",
+          "settlement": "submission-pending",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": true
+          },
+          "reconciliation": {
+            "required": true,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": "2dba8780b5796f5fa859de675259dfd7426dc969d98d80e774e7a9ed438928fc"
+      }
+    },
+    "execute_unauthenticated": {
+      "httpStatus": 401,
+      "body": {
+        "namespace": "dexter-governed-agent-http-refusal/v1",
+        "status": "refused",
+        "code": "authenticated_runtime_binding_required",
+        "explanation": "An authenticated OpenDexter runtime binding is required.",
+        "executed": false,
+        "signed": false,
+        "submitted": false,
+        "settlementFinalized": false
+      }
+    },
+    "execute_intent_not_found": {
+      "httpStatus": 404,
+      "body": {
+        "namespace": "dexter-governed-agent-http-refusal/v1",
+        "status": "refused",
+        "code": "transaction_intent_not_found",
+        "explanation": "No prepared action has this intent id.",
+        "executed": false,
+        "signed": false,
+        "submitted": false,
+        "settlementFinalized": false
+      }
+    },
+    "status_intent_not_found": {
+      "httpStatus": 404,
+      "body": {
+        "namespace": "dexter-governed-agent-http-refusal/v1",
+        "status": "refused",
+        "code": "transaction_intent_not_found",
+        "explanation": "No prepared action has this intent id.",
+        "executed": false,
+        "signed": false,
+        "submitted": false,
+        "settlementFinalized": false
+      }
+    },
+    "execute_intent_expired": {
+      "httpStatus": 422,
+      "body": {
+        "namespace": "dexter-governed-agent-http-refusal/v1",
+        "status": "refused",
+        "code": "intent_expired",
+        "explanation": "This prepared action expired. Prepare it again.",
+        "executed": false,
+        "signed": false,
+        "submitted": false,
+        "settlementFinalized": false
+      }
+    },
+    "portfolio": {
+      "httpStatus": 200,
+      "body": {
+        "ok": true,
+        "portfolio": {
+          "schemaVersion": 1,
+          "network": "solana-mainnet",
+          "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm",
+          "vaultPda": null,
+          "observedAt": "2026-12-01T03:05:10.484Z",
+          "contextSlot": 500,
+          "holdingsComplete": true,
+          "nextCursor": null,
+          "omittedHoldings": 0,
+          "pricedValueUsd": "0",
+          "portfolioValueUsd": null,
+          "pricedHoldings": 0,
+          "unpricedHoldings": 2,
+          "enrichment": {
+            "metadata": "partial",
+            "pricing": "partial",
+            "tokenExtensions": "complete"
+          },
+          "holdings": [
+            {
+              "mint": "native:SOL",
+              "tokenAccount": null,
+              "tokenProgram": "native",
+              "assetClass": "cash",
+              "symbol": "SOL",
+              "name": "Solana",
+              "issuer": null,
+              "amountRaw": "1000000",
+              "decimals": 9,
+              "displayAmount": "0.001",
+              "amountModel": "raw-decimals",
+              "displayMultiplier": null,
+              "tokenExtensions": [],
+              "accountState": "initialized",
+              "valueUsd": null,
+              "price": null,
+              "approval": {
+                "status": "approved",
+                "assetId": "solana",
+                "group": "wallet-core",
+                "source": "dexter-registry"
+              },
+              "capabilities": [
+                {
+                  "action": "view",
+                  "available": true,
+                  "reason": null,
+                  "reasonCode": null
+                },
+                {
+                  "action": "receive",
+                  "available": true,
+                  "reason": null,
+                  "reasonCode": null
+                },
+                {
+                  "action": "send",
+                  "available": false,
+                  "reason": "governed_asset_rail_not_live",
+                  "reasonCode": "governed_asset_rail_not_live"
+                },
+                {
+                  "action": "buy",
+                  "available": false,
+                  "reason": "governed_asset_rail_not_live",
+                  "reasonCode": "governed_asset_rail_not_live"
+                },
+                {
+                  "action": "sell",
+                  "available": false,
+                  "reason": "governed_asset_rail_not_live",
+                  "reasonCode": "governed_asset_rail_not_live"
+                },
+                {
+                  "action": "earn",
+                  "available": false,
+                  "reason": "governed_asset_rail_not_live",
+                  "reasonCode": "governed_asset_rail_not_live"
+                },
+                {
+                  "action": "lend",
+                  "available": false,
+                  "reason": "governed_asset_rail_not_live",
+                  "reasonCode": "governed_asset_rail_not_live"
+                },
+                {
+                  "action": "borrow",
+                  "available": false,
+                  "reason": "governed_asset_rail_not_live",
+                  "reasonCode": "governed_asset_rail_not_live"
+                },
+                {
+                  "action": "pay",
+                  "available": false,
+                  "reason": "governed_asset_rail_not_live",
+                  "reasonCode": "governed_asset_rail_not_live"
+                }
+              ],
+              "graphics": {
+                "canonicalImageUrl": null,
+                "dexScreenerImageUrl": null,
+                "dexScreenerHeaderUrl": null,
+                "openGraphImageUrl": null
+              },
+              "metadataObservedAt": "2026-12-01T03:05:10.484Z",
+              "marketContext": null,
+              "registryIdentity": null
+            },
+            {
+              "mint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+              "tokenAccount": "2hfaqUkKA9cpEB2GQGzTbVE71iX47mjsQ6s19775TRuS",
+              "tokenProgram": "spl-token",
+              "assetClass": "token",
+              "symbol": "UNKNOWN",
+              "name": "Unreviewed asset",
+              "issuer": null,
+              "amountRaw": "2500000",
+              "decimals": 6,
+              "displayAmount": "2.5",
+              "amountModel": "raw-decimals",
+              "displayMultiplier": null,
+              "tokenExtensions": [],
+              "accountState": "initialized",
+              "valueUsd": null,
+              "price": null,
+              "approval": {
+                "status": "unreviewed",
+                "assetId": null,
+                "group": null,
+                "source": "none"
+              },
+              "capabilities": [
+                {
+                  "action": "view",
+                  "available": true,
+                  "reason": null,
+                  "reasonCode": null
+                },
+                {
+                  "action": "receive",
+                  "available": false,
+                  "reason": "asset_not_approved",
+                  "reasonCode": "asset_not_approved"
+                },
+                {
+                  "action": "send",
+                  "available": false,
+                  "reason": "asset_not_approved",
+                  "reasonCode": "asset_not_approved"
+                },
+                {
+                  "action": "buy",
+                  "available": false,
+                  "reason": "asset_not_approved",
+                  "reasonCode": "asset_not_approved"
+                },
+                {
+                  "action": "sell",
+                  "available": false,
+                  "reason": "asset_not_approved",
+                  "reasonCode": "asset_not_approved"
+                },
+                {
+                  "action": "earn",
+                  "available": false,
+                  "reason": "asset_not_approved",
+                  "reasonCode": "asset_not_approved"
+                },
+                {
+                  "action": "lend",
+                  "available": false,
+                  "reason": "asset_not_approved",
+                  "reasonCode": "asset_not_approved"
+                },
+                {
+                  "action": "borrow",
+                  "available": false,
+                  "reason": "asset_not_approved",
+                  "reasonCode": "asset_not_approved"
+                },
+                {
+                  "action": "pay",
+                  "available": false,
+                  "reason": "asset_not_approved",
+                  "reasonCode": "asset_not_approved"
+                }
+              ],
+              "graphics": {
+                "canonicalImageUrl": null,
+                "dexScreenerImageUrl": null,
+                "dexScreenerHeaderUrl": null,
+                "openGraphImageUrl": null
+              },
+              "metadataObservedAt": null,
+              "marketContext": null,
+              "registryIdentity": null
+            }
+          ]
+        },
+        "account": {
+          "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+          "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm",
+          "custodies": [
+            {
+              "address": "Cust111111111111111111111111111111111111111",
+              "mint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+              "tokenAccount": "2hfaqUkKA9cpEB2GQGzTbVE71iX47mjsQ6s19775TRuS",
+              "wallet": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm",
+              "profile": 1,
+              "accountedCashAtomic": "2500000",
+              "unusedAtomic": "2500000",
+              "payableAtomic": "0"
+            }
+          ]
+        }
+      }
+    },
+    "portfolio_unauthenticated": {
+      "httpStatus": 401,
+      "body": {
+        "ok": false,
+        "error": "agent_runtime_auth_invalid"
+      }
+    },
+    "portfolio_no_connection": {
+      "httpStatus": 404,
+      "body": {
+        "ok": false,
+        "error": "live_binding_not_found"
+      }
+    }
+  }
+}

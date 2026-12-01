@@ -42,7 +42,7 @@ test('model-visible discovery and search cover every deterministic route', () =>
   assert.deepEqual(OPEN_TOOL_CONTRACTS.indexter_search.visibility, ['model']);
   assert.deepEqual(OPEN_TOOL_CONTRACTS.indexter_discover.visibility, ['model', 'app']);
   assert.equal(OPEN_TOOL_CONTRACTS.indexter_discover.widgetAccessible, true);
-  assert.equal(OPEN_TOOL_NAMES.length, 19);
+  assert.equal(OPEN_TOOL_NAMES.length, 20);
 
   for (const [prompt, route, provider] of GOLDEN_PROMPTS) {
     assert.deepEqual(routeIndexterRequest(prompt), { route, provider }, prompt);

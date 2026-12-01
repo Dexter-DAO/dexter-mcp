@@ -91,7 +91,7 @@ function apiError(code, changes = {}) {
   };
 }
 
-async function connect(t, { backendResult, backendError, backendOverride, sessionId = SESSION_ID, mutateResult } = {}) {
+async function connect(t, { backendResult, backendError, backendOverride, sessionId = SESSION_ID, mutateResult, accountSession = false } = {}) {
   const backendCalls = [];
   let unrelatedCalls = 0;
   const unexpectedCall = () => { unrelatedCalls += 1; throw new Error('unrelated_tool_called'); };
@@ -100,6 +100,8 @@ async function connect(t, { backendResult, backendError, backendOverride, sessio
     API_BASE_FALLBACK: 'https://api.example.invalid',
     GOVERNED_AGENT_ACTIONS_HMAC_SECRET: SECRET,
     extractMcpSessionId,
+    // An Account session reports to the Account's work route.
+    accountRailSessionId: (extra) => (accountSession ? extractMcpSessionId(extra) : null),
     buildVaultAuthenticationRequired,
     vaultAuthenticationResult,
     buildAgentWorkReportLocalError,
@@ -640,3 +642,14 @@ test('advertised and runtime UUID rules reject uppercase spelling before dispatc
   assert.equal(result.structuredContent, undefined);
   assert.equal(sdk.backendCalls.length, 0);
 });
+
+test('each sign-in reports to its own route: Vault sessions to the Vault, Account sessions to the Account', async (t) => {
+  const vault = await connect(t);
+  await vault.call();
+  assert.equal(vault.backendCalls[0].rail, 'vault');
+  const account = await connect(t, { accountSession: true });
+  const result = await account.call();
+  assert.equal(account.backendCalls[0].rail, 'account');
+  account.assertOutput(result, acknowledgment());
+});
+

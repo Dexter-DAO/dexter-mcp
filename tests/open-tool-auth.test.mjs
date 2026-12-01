@@ -45,6 +45,7 @@ const TOOL_ROSTER = [
   'dexter_wallet',
   'dexter_wallet_portfolio',
   'dexter_account',
+  'dexter_account_portfolio',
   'dexter_report_work',
   'dexter_prepare_asset_action',
   'dexter_execute_asset_action',
@@ -61,11 +62,11 @@ test('required auth policy covers the exact hosted roster', () => {
   );
 });
 
-test('every hosted tool requires the exact OAuth scheme of its sign-in (vault, or account.payments for dexter_account)', () => {
+test('every hosted tool requires the exact OAuth scheme of its sign-in (vault, or account.payments for the Account tools)', () => {
   for (const name of TOOL_ROSTER) {
     assert.deepEqual(
       OPEN_TOOL_SECURITY_SCHEMES[name],
-      name === 'dexter_account'
+      name === 'dexter_account' || name === 'dexter_account_portfolio'
         ? [{ type: 'oauth2', scopes: ['account.payments'] }]
         : [{ type: 'oauth2', scopes: ['vault'] }],
       name,

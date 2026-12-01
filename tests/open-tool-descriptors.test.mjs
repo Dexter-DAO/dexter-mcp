@@ -59,6 +59,7 @@ const CONNECTED = [
   'dexter_wallet',
   'dexter_wallet_portfolio',
   'dexter_account',
+  'dexter_account_portfolio',
   'dexter_report_work',
   'dexter_prepare_asset_action',
   'dexter_execute_asset_action',

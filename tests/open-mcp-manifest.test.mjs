@@ -19,7 +19,7 @@ import {
 
 const publicTools = names => names.filter(name => !OPEN_PRIMARY_ONLY_TOOL_NAMES.includes(name));
 
-test('well-known manifest advertises the required eighteen-tool OAuth contract', () => {
+test('well-known manifest advertises the required nineteen-tool OAuth contract', () => {
   const manifest = buildOpenMcpManifest();
   assert.equal(manifest.name, 'OpenDexter');
   assert.equal(manifest.namespace, 'opendexter');
@@ -42,7 +42,7 @@ test('well-known manifest advertises the required eighteen-tool OAuth contract',
   assert.equal(manifest.rosters.anonymous.length, 0);
   assert.deepEqual(manifest.rosters.oauthPromotes, publicTools(OPEN_TOOL_NAMES));
   assert.deepEqual(manifest.tools.map((tool) => tool.name), publicTools(OPEN_TOOL_NAMES));
-  assert.equal(manifest.tools.length, 18);
+  assert.equal(manifest.tools.length, 19);
   assert.deepEqual(OPEN_PRIMARY_ONLY_TOOL_NAMES, ['dexter_trade']);
   assert.doesNotMatch(JSON.stringify(manifest), /dexter_trade/);
   assert.match(manifest.description, /autonomous governed Buy and Sell/);
