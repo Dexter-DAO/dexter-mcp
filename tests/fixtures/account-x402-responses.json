@@ -869,6 +869,17 @@
         },
         "checkRequestId": "req-x402-after-raise"
       }
+    },
+    "check_raise_pending_request_conflict": {
+      "httpStatus": 409,
+      "body": {
+        "ok": false,
+        "error": "check_request_conflict",
+        "checkRequestId": "req-x402-raise-again",
+        "retryable": false,
+        "requestId": "req-x402-raise-again",
+        "correlationId": "c8d21256-17c9-4416-a4d5-eaadc2d4754a"
+      }
     }
   }
 }

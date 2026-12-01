@@ -16,8 +16,8 @@
           "state": "working",
           "summary": "Pricing a refill",
           "source": "agent_report",
-          "observedAt": "2026-12-01T08:25:35.233Z",
-          "expiresAt": "2026-12-01T08:30:35.233Z"
+          "observedAt": "2026-12-01T09:14:11.470Z",
+          "expiresAt": "2026-12-01T09:19:11.470Z"
         }
       }
     },
@@ -33,8 +33,8 @@
           "state": "working",
           "summary": "Pricing a refill",
           "source": "agent_report",
-          "observedAt": "2026-12-01T08:25:35.233Z",
-          "expiresAt": "2026-12-01T08:30:35.233Z"
+          "observedAt": "2026-12-01T09:14:11.470Z",
+          "expiresAt": "2026-12-01T09:19:11.470Z"
         }
       }
     },
@@ -53,8 +53,8 @@
           "state": "working",
           "summary": "Pricing a refill",
           "source": "agent_report",
-          "observedAt": "2026-12-01T08:25:35.233Z",
-          "expiresAt": "2026-12-01T08:30:35.233Z"
+          "observedAt": "2026-12-01T09:14:11.470Z",
+          "expiresAt": "2026-12-01T09:19:11.470Z"
         }
       }
     },
@@ -116,8 +116,8 @@
           "actor": "agent",
           "runtime": {
             "source": "account-agent-connection",
-            "agentId": "account-connection-actions-0001",
-            "connectionId": "account-connection-actions-0001"
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
           },
           "wallet": {
             "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
@@ -126,7 +126,7 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:25:35.655Z"
+            "expiresAt": "2026-12-02T09:14:11.965Z"
           }
         },
         "business": {
@@ -151,15 +151,15 @@
           }
         },
         "status": "prepared",
-        "intentId": "25b5a800-c8bd-4584-a1f4-bfde358d89c1",
-        "planId": "25b5a800-c8bd-4584-a1f4-bfde358d89c1",
+        "intentId": "afc32e62-b069-4e01-80bf-3e297bc2ae4c",
+        "planId": "afc32e62-b069-4e01-80bf-3e297bc2ae4c",
         "replayed": false,
         "approval": {
           "status": "not-required",
           "reasons": []
         },
-        "effectiveExpiresAt": "2026-12-01T08:30:35.692Z",
-        "authoritySnapshotDigest": "2e2dfef5e67a7271b9c9984100025a733b4c763d59ef1e1b714991580321ea32",
+        "effectiveExpiresAt": "2026-12-01T09:19:12.017Z",
+        "authoritySnapshotDigest": "deff8527deeac0fe5af026097ccfd613fd2312e1c18cdbdb25cb0a8c703149ee",
         "preview": {
           "action": "send",
           "assetId": "usdc",
@@ -189,8 +189,8 @@
           "actor": "agent",
           "runtime": {
             "source": "account-agent-connection",
-            "agentId": "account-connection-actions-0001",
-            "connectionId": "account-connection-actions-0001"
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
           },
           "wallet": {
             "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
@@ -199,7 +199,7 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:25:35.655Z"
+            "expiresAt": "2026-12-02T09:14:11.965Z"
           }
         },
         "business": {
@@ -224,15 +224,15 @@
           }
         },
         "status": "prepared",
-        "intentId": "25b5a800-c8bd-4584-a1f4-bfde358d89c1",
-        "planId": "25b5a800-c8bd-4584-a1f4-bfde358d89c1",
+        "intentId": "afc32e62-b069-4e01-80bf-3e297bc2ae4c",
+        "planId": "afc32e62-b069-4e01-80bf-3e297bc2ae4c",
         "replayed": true,
         "approval": {
           "status": "not-required",
           "reasons": []
         },
-        "effectiveExpiresAt": "2026-12-01T08:30:35.692Z",
-        "authoritySnapshotDigest": "2e2dfef5e67a7271b9c9984100025a733b4c763d59ef1e1b714991580321ea32",
+        "effectiveExpiresAt": "2026-12-01T09:19:12.017Z",
+        "authoritySnapshotDigest": "deff8527deeac0fe5af026097ccfd613fd2312e1c18cdbdb25cb0a8c703149ee",
         "preview": {
           "action": "send",
           "assetId": "usdc",
@@ -289,8 +289,8 @@
           "actor": "agent",
           "runtime": {
             "source": "account-agent-connection",
-            "agentId": "account-connection-actions-0001",
-            "connectionId": "account-connection-actions-0001"
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
           },
           "wallet": {
             "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
@@ -299,7 +299,7 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:25:35.655Z"
+            "expiresAt": "2026-12-02T09:14:11.965Z"
           }
         },
         "business": {
@@ -389,8 +389,8 @@
         "namespace": "dexter-governed-agent-execute/v1",
         "status": "pending",
         "requestId": "req-execute-0001",
-        "intentId": "0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
-        "operationId": "intent:0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
+        "intentId": "3699af78-398b-4d87-9daf-d0c8a9678044",
+        "operationId": "intent:3699af78-398b-4d87-9daf-d0c8a9678044",
         "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
         "attemptId": null,
         "transactionSignature": "3vVJU3dpJE35VR1pmKqP1D1JyTSnYrhMWkKChAr9kZqNMVWA6SBn6BZQYhyDeMkaF8Xp2cJj6BBPe3CW3eLYyMBg",
@@ -401,8 +401,8 @@
           "actor": "agent",
           "runtime": {
             "source": "account-agent-connection",
-            "agentId": "account-connection-actions-0001",
-            "connectionId": "account-connection-actions-0001"
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
           },
           "wallet": {
             "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
@@ -411,7 +411,7 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:25:36.182Z"
+            "expiresAt": "2026-12-02T09:14:12.565Z"
           }
         },
         "business": {
@@ -444,8 +444,8 @@
         "namespace": "dexter-governed-agent-execute/v1",
         "status": "pending",
         "requestId": "req-execute-0002",
-        "intentId": "0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
-        "operationId": "intent:0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
+        "intentId": "3699af78-398b-4d87-9daf-d0c8a9678044",
+        "operationId": "intent:3699af78-398b-4d87-9daf-d0c8a9678044",
         "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
         "attemptId": null,
         "transactionSignature": "3vVJU3dpJE35VR1pmKqP1D1JyTSnYrhMWkKChAr9kZqNMVWA6SBn6BZQYhyDeMkaF8Xp2cJj6BBPe3CW3eLYyMBg",
@@ -456,8 +456,8 @@
           "actor": "agent",
           "runtime": {
             "source": "account-agent-connection",
-            "agentId": "account-connection-actions-0001",
-            "connectionId": "account-connection-actions-0001"
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
           },
           "wallet": {
             "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
@@ -466,7 +466,7 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:25:36.182Z"
+            "expiresAt": "2026-12-02T09:14:12.565Z"
           }
         },
         "business": {
@@ -497,8 +497,8 @@
       "httpStatus": 200,
       "body": {
         "namespace": "dexter-governed-transaction-status/v1",
-        "intentId": "0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
-        "operationId": "intent:0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
+        "intentId": "3699af78-398b-4d87-9daf-d0c8a9678044",
+        "operationId": "intent:3699af78-398b-4d87-9daf-d0c8a9678044",
         "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
         "attemptId": null,
         "requestId": "req-prepare-0001",
@@ -516,10 +516,10 @@
         "actor": "agent",
         "runtime": {
           "principalSource": "account-agent-connection",
-          "connectionId": "account-connection-actions-0001",
+          "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
           "surfaceBindingDigest": null
         },
-        "agentId": "account-connection-actions-0001",
+        "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
         "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
         "grantRevision": null,
         "grantRevisionDigest": null,
@@ -530,7 +530,7 @@
         },
         "policyDecision": "allowed",
         "escalationReasons": [],
-        "authorityExpiresAt": "2026-12-02T08:25:36.182Z",
+        "authorityExpiresAt": "2026-12-02T09:14:12.565Z",
         "ownerDecision": {
           "required": false,
           "status": "not-required",
@@ -540,8 +540,8 @@
         "status": "submitted",
         "ledgerState": "broadcast",
         "stateVersion": 5,
-        "createdAt": "2026-12-01T08:25:36.369Z",
-        "lastActivityAt": "2026-12-01T08:25:37.044Z",
+        "createdAt": "2026-12-01T09:14:12.925Z",
+        "lastActivityAt": "2026-12-01T09:14:13.756Z",
         "transactionSignature": "3vVJU3dpJE35VR1pmKqP1D1JyTSnYrhMWkKChAr9kZqNMVWA6SBn6BZQYhyDeMkaF8Xp2cJj6BBPe3CW3eLYyMBg",
         "submitted": true,
         "landingProof": false,
@@ -570,8 +570,8 @@
         "namespace": "dexter-governed-agent-reconcile/v1",
         "outcome": "advanced",
         "phase": "final",
-        "intentId": "0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
-        "operationId": "intent:0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
+        "intentId": "3699af78-398b-4d87-9daf-d0c8a9678044",
+        "operationId": "intent:3699af78-398b-4d87-9daf-d0c8a9678044",
         "attemptId": null,
         "mutated": true,
         "stateVersionBefore": 5,
@@ -579,8 +579,8 @@
         "explanation": "The outcome is now proven from the chain.",
         "statusAfter": {
           "namespace": "dexter-governed-transaction-status/v1",
-          "intentId": "0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
-          "operationId": "intent:0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
+          "intentId": "3699af78-398b-4d87-9daf-d0c8a9678044",
+          "operationId": "intent:3699af78-398b-4d87-9daf-d0c8a9678044",
           "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
           "attemptId": null,
           "requestId": "req-prepare-0001",
@@ -598,10 +598,10 @@
           "actor": "agent",
           "runtime": {
             "principalSource": "account-agent-connection",
-            "connectionId": "account-connection-actions-0001",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
             "surfaceBindingDigest": null
           },
-          "agentId": "account-connection-actions-0001",
+          "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
           "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
           "grantRevision": null,
           "grantRevisionDigest": null,
@@ -612,7 +612,7 @@
           },
           "policyDecision": "allowed",
           "escalationReasons": [],
-          "authorityExpiresAt": "2026-12-02T08:25:36.182Z",
+          "authorityExpiresAt": "2026-12-02T09:14:12.565Z",
           "ownerDecision": {
             "required": false,
             "status": "not-required",
@@ -622,8 +622,8 @@
           "status": "confirmed",
           "ledgerState": "confirmed",
           "stateVersion": 6,
-          "createdAt": "2026-12-01T08:25:36.369Z",
-          "lastActivityAt": "2026-12-01T08:25:37.339Z",
+          "createdAt": "2026-12-01T09:14:12.925Z",
+          "lastActivityAt": "2026-12-01T09:14:14.163Z",
           "transactionSignature": "4WzvPEfFREXeDxqPK1UozSDFuuDP4ZhUhPNBsh5YfwErECq42C192t9ALmBZa5yyHZHdWKMNsmTVJL986S6ecQ6A",
           "submitted": true,
           "landingProof": true,
@@ -645,7 +645,7 @@
             "executeFromStatusForbidden": true
           }
         },
-        "digest": "7c187080b47bdc44d90cde9efe51b67e5afb1e29267750ce6c0e0ed5557fd173"
+        "digest": "ac3851686b05b5966df6dd29c7f79e3f6ba62da92702eaa74e4593f3c0de5105"
       }
     },
     "reconcile_already_final": {
@@ -654,8 +654,8 @@
         "namespace": "dexter-governed-agent-reconcile/v1",
         "outcome": "already-final",
         "phase": "final",
-        "intentId": "0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
-        "operationId": "intent:0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
+        "intentId": "3699af78-398b-4d87-9daf-d0c8a9678044",
+        "operationId": "intent:3699af78-398b-4d87-9daf-d0c8a9678044",
         "attemptId": null,
         "mutated": false,
         "stateVersionBefore": 6,
@@ -663,8 +663,8 @@
         "explanation": "The outcome was already final.",
         "statusAfter": {
           "namespace": "dexter-governed-transaction-status/v1",
-          "intentId": "0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
-          "operationId": "intent:0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
+          "intentId": "3699af78-398b-4d87-9daf-d0c8a9678044",
+          "operationId": "intent:3699af78-398b-4d87-9daf-d0c8a9678044",
           "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
           "attemptId": null,
           "requestId": "req-prepare-0001",
@@ -682,10 +682,10 @@
           "actor": "agent",
           "runtime": {
             "principalSource": "account-agent-connection",
-            "connectionId": "account-connection-actions-0001",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
             "surfaceBindingDigest": null
           },
-          "agentId": "account-connection-actions-0001",
+          "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
           "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
           "grantRevision": null,
           "grantRevisionDigest": null,
@@ -696,7 +696,7 @@
           },
           "policyDecision": "allowed",
           "escalationReasons": [],
-          "authorityExpiresAt": "2026-12-02T08:25:36.182Z",
+          "authorityExpiresAt": "2026-12-02T09:14:12.565Z",
           "ownerDecision": {
             "required": false,
             "status": "not-required",
@@ -706,8 +706,8 @@
           "status": "confirmed",
           "ledgerState": "confirmed",
           "stateVersion": 6,
-          "createdAt": "2026-12-01T08:25:36.369Z",
-          "lastActivityAt": "2026-12-01T08:25:37.339Z",
+          "createdAt": "2026-12-01T09:14:12.925Z",
+          "lastActivityAt": "2026-12-01T09:14:14.163Z",
           "transactionSignature": "4WzvPEfFREXeDxqPK1UozSDFuuDP4ZhUhPNBsh5YfwErECq42C192t9ALmBZa5yyHZHdWKMNsmTVJL986S6ecQ6A",
           "submitted": true,
           "landingProof": true,
@@ -729,7 +729,7 @@
             "executeFromStatusForbidden": true
           }
         },
-        "digest": "54aff646433851edff1765486867fd5fce0c2b6a57f8e52db838fe796ebc9bc0"
+        "digest": "ee8edd2a2595e675228073e8544cec5c8ab66f96bc163f636d954d7a9ac3def5"
       }
     },
     "execute_confirmed": {
@@ -738,8 +738,8 @@
         "namespace": "dexter-governed-agent-execute/v1",
         "status": "confirmed",
         "requestId": "req-execute-0003",
-        "intentId": "0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
-        "operationId": "intent:0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
+        "intentId": "3699af78-398b-4d87-9daf-d0c8a9678044",
+        "operationId": "intent:3699af78-398b-4d87-9daf-d0c8a9678044",
         "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
         "attemptId": null,
         "transactionSignature": "4WzvPEfFREXeDxqPK1UozSDFuuDP4ZhUhPNBsh5YfwErECq42C192t9ALmBZa5yyHZHdWKMNsmTVJL986S6ecQ6A",
@@ -750,8 +750,8 @@
           "actor": "agent",
           "runtime": {
             "source": "account-agent-connection",
-            "agentId": "account-connection-actions-0001",
-            "connectionId": "account-connection-actions-0001"
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
           },
           "wallet": {
             "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
@@ -760,7 +760,7 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:25:36.182Z"
+            "expiresAt": "2026-12-02T09:14:12.565Z"
           }
         },
         "business": {
@@ -784,15 +784,15 @@
             "availableToOwner": false
           }
         },
-        "evidenceDigest": "fe926197b07067d1bf3fc98877613f0ea4424c562d58d3321afd0208eca8d1f4"
+        "evidenceDigest": "fb8948559554abc18f291c1e0930a98ce795288cb8c4ed7a451c422041102b33"
       }
     },
     "status_confirmed": {
       "httpStatus": 200,
       "body": {
         "namespace": "dexter-governed-transaction-status/v1",
-        "intentId": "0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
-        "operationId": "intent:0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
+        "intentId": "3699af78-398b-4d87-9daf-d0c8a9678044",
+        "operationId": "intent:3699af78-398b-4d87-9daf-d0c8a9678044",
         "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
         "attemptId": null,
         "requestId": "req-prepare-0001",
@@ -810,10 +810,10 @@
         "actor": "agent",
         "runtime": {
           "principalSource": "account-agent-connection",
-          "connectionId": "account-connection-actions-0001",
+          "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
           "surfaceBindingDigest": null
         },
-        "agentId": "account-connection-actions-0001",
+        "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
         "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
         "grantRevision": null,
         "grantRevisionDigest": null,
@@ -824,7 +824,7 @@
         },
         "policyDecision": "allowed",
         "escalationReasons": [],
-        "authorityExpiresAt": "2026-12-02T08:25:36.182Z",
+        "authorityExpiresAt": "2026-12-02T09:14:12.565Z",
         "ownerDecision": {
           "required": false,
           "status": "not-required",
@@ -834,8 +834,8 @@
         "status": "confirmed",
         "ledgerState": "confirmed",
         "stateVersion": 6,
-        "createdAt": "2026-12-01T08:25:36.369Z",
-        "lastActivityAt": "2026-12-01T08:25:37.339Z",
+        "createdAt": "2026-12-01T09:14:12.925Z",
+        "lastActivityAt": "2026-12-01T09:14:14.163Z",
         "transactionSignature": "4WzvPEfFREXeDxqPK1UozSDFuuDP4ZhUhPNBsh5YfwErECq42C192t9ALmBZa5yyHZHdWKMNsmTVJL986S6ecQ6A",
         "submitted": true,
         "landingProof": true,
@@ -864,8 +864,8 @@
         "namespace": "dexter-governed-agent-reconcile/v1",
         "outcome": "not-required",
         "phase": "none",
-        "intentId": "ce07239a-9d56-4df2-bfb4-7d0e3b700946",
-        "operationId": "intent:ce07239a-9d56-4df2-bfb4-7d0e3b700946",
+        "intentId": "51a8be21-46fb-42d8-b2f4-c8001560b0b3",
+        "operationId": "intent:51a8be21-46fb-42d8-b2f4-c8001560b0b3",
         "attemptId": null,
         "mutated": false,
         "stateVersionBefore": null,
@@ -873,8 +873,8 @@
         "explanation": "Nothing was sent for this intent, so there is nothing to reconcile.",
         "statusAfter": {
           "namespace": "dexter-governed-transaction-status/v1",
-          "intentId": "ce07239a-9d56-4df2-bfb4-7d0e3b700946",
-          "operationId": "intent:ce07239a-9d56-4df2-bfb4-7d0e3b700946",
+          "intentId": "51a8be21-46fb-42d8-b2f4-c8001560b0b3",
+          "operationId": "intent:51a8be21-46fb-42d8-b2f4-c8001560b0b3",
           "operationKey": null,
           "attemptId": null,
           "requestId": "req-prepare-0010",
@@ -892,10 +892,10 @@
           "actor": "agent",
           "runtime": {
             "principalSource": "account-agent-connection",
-            "connectionId": "account-connection-actions-0001",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
             "surfaceBindingDigest": null
           },
-          "agentId": "account-connection-actions-0001",
+          "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
           "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
           "grantRevision": null,
           "grantRevisionDigest": null,
@@ -906,7 +906,7 @@
           },
           "policyDecision": "allowed",
           "escalationReasons": [],
-          "authorityExpiresAt": "2026-12-02T08:25:36.182Z",
+          "authorityExpiresAt": "2026-12-02T09:14:12.565Z",
           "ownerDecision": {
             "required": false,
             "status": "not-required",
@@ -916,8 +916,8 @@
           "status": "prepared",
           "ledgerState": "prepared",
           "stateVersion": null,
-          "createdAt": "2026-12-01T08:25:36.238Z",
-          "lastActivityAt": "2026-12-01T08:25:36.238Z",
+          "createdAt": "2026-12-01T09:14:12.629Z",
+          "lastActivityAt": "2026-12-01T09:14:12.629Z",
           "transactionSignature": null,
           "submitted": false,
           "landingProof": false,
@@ -939,15 +939,15 @@
             "executeFromStatusForbidden": true
           }
         },
-        "digest": "f81f6b5816a6bc268ceded8ba1edf7f2696ecc0feb216902247b4a2b57d00cd0"
+        "digest": "24ab89a2df0a360e7a719263129ea76ea1c082d7e230efe4019cb96ea1a72e12"
       }
     },
     "status_prepared": {
       "httpStatus": 200,
       "body": {
         "namespace": "dexter-governed-transaction-status/v1",
-        "intentId": "ce07239a-9d56-4df2-bfb4-7d0e3b700946",
-        "operationId": "intent:ce07239a-9d56-4df2-bfb4-7d0e3b700946",
+        "intentId": "51a8be21-46fb-42d8-b2f4-c8001560b0b3",
+        "operationId": "intent:51a8be21-46fb-42d8-b2f4-c8001560b0b3",
         "operationKey": null,
         "attemptId": null,
         "requestId": "req-prepare-0010",
@@ -965,10 +965,10 @@
         "actor": "agent",
         "runtime": {
           "principalSource": "account-agent-connection",
-          "connectionId": "account-connection-actions-0001",
+          "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
           "surfaceBindingDigest": null
         },
-        "agentId": "account-connection-actions-0001",
+        "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
         "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
         "grantRevision": null,
         "grantRevisionDigest": null,
@@ -979,7 +979,7 @@
         },
         "policyDecision": "allowed",
         "escalationReasons": [],
-        "authorityExpiresAt": "2026-12-02T08:25:36.182Z",
+        "authorityExpiresAt": "2026-12-02T09:14:12.565Z",
         "ownerDecision": {
           "required": false,
           "status": "not-required",
@@ -989,8 +989,8 @@
         "status": "prepared",
         "ledgerState": "prepared",
         "stateVersion": null,
-        "createdAt": "2026-12-01T08:25:36.238Z",
-        "lastActivityAt": "2026-12-01T08:25:36.238Z",
+        "createdAt": "2026-12-01T09:14:12.629Z",
+        "lastActivityAt": "2026-12-01T09:14:12.629Z",
         "transactionSignature": null,
         "submitted": false,
         "landingProof": false,
@@ -1020,8 +1020,8 @@
         "items": [
           {
             "namespace": "dexter-governed-transaction-status/v1",
-            "intentId": "0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
-            "operationId": "intent:0c5b55ad-5b0d-4ff9-b6d6-b61c3ff36107",
+            "intentId": "3699af78-398b-4d87-9daf-d0c8a9678044",
+            "operationId": "intent:3699af78-398b-4d87-9daf-d0c8a9678044",
             "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
             "attemptId": null,
             "requestId": "req-prepare-0001",
@@ -1039,10 +1039,10 @@
             "actor": "agent",
             "runtime": {
               "principalSource": "account-agent-connection",
-              "connectionId": "account-connection-actions-0001",
+              "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
               "surfaceBindingDigest": null
             },
-            "agentId": "account-connection-actions-0001",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
             "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
             "grantRevision": null,
             "grantRevisionDigest": null,
@@ -1053,7 +1053,7 @@
             },
             "policyDecision": "allowed",
             "escalationReasons": [],
-            "authorityExpiresAt": "2026-12-02T08:25:36.182Z",
+            "authorityExpiresAt": "2026-12-02T09:14:12.565Z",
             "ownerDecision": {
               "required": false,
               "status": "not-required",
@@ -1063,8 +1063,8 @@
             "status": "confirmed",
             "ledgerState": "confirmed",
             "stateVersion": 6,
-            "createdAt": "2026-12-01T08:25:36.369Z",
-            "lastActivityAt": "2026-12-01T08:25:37.339Z",
+            "createdAt": "2026-12-01T09:14:12.925Z",
+            "lastActivityAt": "2026-12-01T09:14:14.163Z",
             "transactionSignature": "4WzvPEfFREXeDxqPK1UozSDFuuDP4ZhUhPNBsh5YfwErECq42C192t9ALmBZa5yyHZHdWKMNsmTVJL986S6ecQ6A",
             "submitted": true,
             "landingProof": true,
@@ -1116,10 +1116,10 @@
             "actor": "agent",
             "runtime": {
               "principalSource": "account-agent-connection",
-              "connectionId": "account-connection-actions-0001",
+              "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
               "surfaceBindingDigest": null
             },
-            "agentId": "account-connection-actions-0001",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
             "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
             "grantRevision": null,
             "grantRevisionDigest": null,
@@ -1130,7 +1130,7 @@
             },
             "policyDecision": "allowed",
             "escalationReasons": [],
-            "authorityExpiresAt": "2026-12-02T08:25:38.868Z",
+            "authorityExpiresAt": "2026-12-02T09:14:14.541Z",
             "ownerDecision": {
               "required": false,
               "status": "not-required",
@@ -1140,8 +1140,8 @@
             "status": "submitted",
             "ledgerState": "broadcast",
             "stateVersion": 5,
-            "createdAt": "2026-12-01T08:25:39.659Z",
-            "lastActivityAt": "2026-12-01T08:25:40.306Z",
+            "createdAt": "2026-12-01T09:14:15.622Z",
+            "lastActivityAt": "2026-12-01T09:14:16.343Z",
             "transactionSignature": "5y1tG7iWL6qk7ZYQJrHbFhjrW7GrJxA9LfbvfocrvFTvhkeyRafALmXxpCSNpStk9UApM5BwBqqfQbWXB1fkEZPS",
             "submitted": true,
             "landingProof": false,
@@ -1164,7 +1164,7 @@
             }
           }
         ],
-        "nextCursor": "WyIyMDI2LTEyLTAxIDA4OjI1OjM5LjY2ODM0NSswMCIsIm9wLWhpc3Rvcnktc2VuZC0xIl0"
+        "nextCursor": "WyIyMDI2LTEyLTAxIDA5OjE0OjE1LjYyODU2OCswMCIsIm9wLWhpc3Rvcnktc2VuZC0xIl0"
       }
     },
     "history_page_2": {
@@ -1174,8 +1174,8 @@
         "items": [
           {
             "namespace": "dexter-governed-transaction-status/v1",
-            "intentId": "b5c6ec41-66da-44be-97e3-a395f7f439fb",
-            "operationId": "intent:b5c6ec41-66da-44be-97e3-a395f7f439fb",
+            "intentId": "ea469d0c-4063-4146-af89-52d2269f8fb3",
+            "operationId": "intent:ea469d0c-4063-4146-af89-52d2269f8fb3",
             "operationKey": "95d9acd1452c6fbf5fca58c6ffb01ff1d237d5cbc1cbacb7bf2a56471c910f4b",
             "attemptId": null,
             "requestId": "req-prepare-0001",
@@ -1193,10 +1193,10 @@
             "actor": "agent",
             "runtime": {
               "principalSource": "account-agent-connection",
-              "connectionId": "account-connection-actions-0001",
+              "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
               "surfaceBindingDigest": null
             },
-            "agentId": "account-connection-actions-0001",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
             "grantId": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
             "grantRevision": null,
             "grantRevisionDigest": null,
@@ -1207,7 +1207,7 @@
             },
             "policyDecision": "allowed",
             "escalationReasons": [],
-            "authorityExpiresAt": "2026-12-02T08:25:38.868Z",
+            "authorityExpiresAt": "2026-12-02T09:14:14.541Z",
             "ownerDecision": {
               "required": false,
               "status": "not-required",
@@ -1217,8 +1217,8 @@
             "status": "submitted",
             "ledgerState": "broadcast",
             "stateVersion": 5,
-            "createdAt": "2026-12-01T08:25:38.986Z",
-            "lastActivityAt": "2026-12-01T08:25:39.514Z",
+            "createdAt": "2026-12-01T09:14:14.753Z",
+            "lastActivityAt": "2026-12-01T09:14:15.441Z",
             "transactionSignature": "3vVJU3dpJE35VR1pmKqP1D1JyTSnYrhMWkKChAr9kZqNMVWA6SBn6BZQYhyDeMkaF8Xp2cJj6BBPe3CW3eLYyMBg",
             "submitted": true,
             "landingProof": false,
@@ -1257,7 +1257,7 @@
         "settlementFinalized": false
       }
     },
-    "prepare_authority_used": {
+    "prepare_authority_expired": {
       "httpStatus": 422,
       "body": {
         "namespace": "dexter-governed-agent-action/v1",
@@ -1267,8 +1267,8 @@
           "actor": "agent",
           "runtime": {
             "source": "account-agent-connection",
-            "agentId": "account-connection-actions-0001",
-            "connectionId": "account-connection-actions-0001"
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
           },
           "wallet": {
             "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
@@ -1277,7 +1277,7 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:25:41.288Z"
+            "expiresAt": "2026-12-02T09:14:16.689Z"
           }
         },
         "business": {
@@ -1305,30 +1305,30 @@
         },
         "status": "refused",
         "code": "agent_authority_unavailable",
-        "explanation": "The Account's permission for this agent can't spend now (minimum-interval).",
+        "explanation": "The Account's permission for this agent can't spend now (expired).",
         "retryable": false
       }
     },
-    "execute_refused_permission_used": {
+    "execute_refused_authority_expired": {
       "httpStatus": 422,
       "body": {
         "namespace": "dexter-governed-agent-execute/v1",
         "status": "refused",
         "requestId": "req-execute-0011",
-        "intentId": "248cb0e6-0731-409e-b341-1388a1004a79",
-        "operationId": "intent:248cb0e6-0731-409e-b341-1388a1004a79",
+        "intentId": "043a1c53-222f-4403-a610-545369e8fa65",
+        "operationId": "intent:043a1c53-222f-4403-a610-545369e8fa65",
         "operationKey": null,
         "attemptId": null,
         "transactionSignature": null,
         "executed": false,
-        "code": "budget_exhausted",
-        "explanation": "The Account refused the send (budget_exhausted).",
+        "code": "WALLET_SEND_PERMISSION_UNAVAILABLE",
+        "explanation": "The Account refused the send (WALLET_SEND_PERMISSION_UNAVAILABLE).",
         "attribution": {
           "actor": "agent",
           "runtime": {
             "source": "account-agent-connection",
-            "agentId": "account-connection-actions-0001",
-            "connectionId": "account-connection-actions-0001"
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
           },
           "wallet": {
             "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
@@ -1337,7 +1337,62 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:57:27.768Z"
+            "expiresAt": "2026-12-02T09:14:16.689Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [
+            "WALLET_SEND_PERMISSION_UNAVAILABLE"
+          ],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": null
+      }
+    },
+    "execute_needs_approval_budget": {
+      "httpStatus": 403,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "requestId": "req-execute-0011",
+        "intentId": "2dcc67d3-e247-4f95-9e49-64dc6cd167ea",
+        "operationId": "intent:2dcc67d3-e247-4f95-9e49-64dc6cd167ea",
+        "operationKey": null,
+        "attemptId": null,
+        "transactionSignature": null,
+        "executed": false,
+        "code": "budget_exhausted",
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T09:14:17.297Z"
           }
         },
         "business": {
@@ -1363,11 +1418,24 @@
             "availableToOwner": false
           }
         },
-        "evidenceDigest": null
+        "evidenceDigest": null,
+        "status": "needs-approval",
+        "explanation": "This agent's budget is used up. Approve more to continue.",
+        "authorizationRequired": true,
+        "reason": "budget_exhausted",
+        "message": "This agent's budget is used up. Approve more to continue.",
+        "approvalId": "aap_028f1b2099a34ef850e64e7e1ac7bac4",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_028f1b2099a34ef850e64e7e1ac7bac4",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_028f1b2099a34ef850e64e7e1ac7bac4"
+        },
+        "amountAtomic": "30000",
+        "limitAtomic": "20000"
       }
     },
-    "prepare_amount_exceeds_permission": {
-      "httpStatus": 422,
+    "prepare_needs_approval_payment": {
+      "httpStatus": 403,
       "body": {
         "namespace": "dexter-governed-agent-action/v1",
         "requestId": "req-prepare-0050",
@@ -1376,8 +1444,8 @@
           "actor": "agent",
           "runtime": {
             "source": "account-agent-connection",
-            "agentId": "account-connection-actions-0001",
-            "connectionId": "account-connection-actions-0001"
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
           },
           "wallet": {
             "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
@@ -1386,7 +1454,7 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:25:43.098Z"
+            "expiresAt": "2026-12-02T09:14:19.130Z"
           }
         },
         "business": {
@@ -1401,7 +1469,7 @@
           "executionSucceeded": null,
           "programError": false,
           "refusalOrEscalationReasons": [
-            "amount_exceeds_permission"
+            "per_payment_limit"
           ],
           "ambiguity": {
             "status": "none",
@@ -1412,10 +1480,46 @@
             "availableToOwner": false
           }
         },
-        "status": "refused",
-        "code": "amount_exceeds_permission",
-        "explanation": "The permission allows at most 30000 atomic units per payment.",
-        "retryable": false
+        "status": "needs-approval",
+        "intentId": "3980ce45-ed0e-48d9-9df4-018e9d353aab",
+        "planId": "3980ce45-ed0e-48d9-9df4-018e9d353aab",
+        "replayed": false,
+        "approval": {
+          "status": "owner-approval-required",
+          "reasons": [
+            "per_payment_limit"
+          ]
+        },
+        "authorizationRequired": true,
+        "reason": "per_payment_limit",
+        "message": "This send of $0.030001 is over your $0.03 per-payment limit. Approve it or raise the limit.",
+        "approvalId": "aap_2e75251620dd1a96484f8f5f26dd3d53",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_2e75251620dd1a96484f8f5f26dd3d53",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_2e75251620dd1a96484f8f5f26dd3d53"
+        },
+        "amountAtomic": "30001",
+        "limitAtomic": "30000",
+        "effectiveExpiresAt": "2026-12-02T09:14:19.162Z",
+        "authoritySnapshotDigest": "deff8527deeac0fe5af026097ccfd613fd2312e1c18cdbdb25cb0a8c703149ee",
+        "preview": {
+          "action": "send",
+          "assetId": "usdc",
+          "symbol": "USDC",
+          "amountAtomic": "30001",
+          "requestAmountKind": "input",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "mint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "perPaymentAtomic": "30000",
+          "totalRemainingAtomic": "50000"
+        },
+        "account": null,
+        "execution": {
+          "status": "not-executed",
+          "signed": false,
+          "submitted": false
+        }
       }
     },
     "prepare_asset_not_supported": {
@@ -1431,8 +1535,8 @@
         "settlementFinalized": false
       }
     },
-    "prepare_budget_exhausted": {
-      "httpStatus": 422,
+    "prepare_needs_approval_budget": {
+      "httpStatus": 403,
       "body": {
         "namespace": "dexter-governed-agent-action/v1",
         "requestId": "req-prepare-0052",
@@ -1441,8 +1545,8 @@
           "actor": "agent",
           "runtime": {
             "source": "account-agent-connection",
-            "agentId": "account-connection-actions-0001",
-            "connectionId": "account-connection-actions-0001"
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
           },
           "wallet": {
             "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
@@ -1451,7 +1555,7 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:25:43.098Z"
+            "expiresAt": "2026-12-02T09:14:19.130Z"
           }
         },
         "business": {
@@ -1477,10 +1581,796 @@
             "availableToOwner": false
           }
         },
+        "status": "needs-approval",
+        "intentId": "0efbccc9-3f2d-4796-be6a-35353d4be25b",
+        "planId": "0efbccc9-3f2d-4796-be6a-35353d4be25b",
+        "replayed": false,
+        "approval": {
+          "status": "owner-approval-required",
+          "reasons": [
+            "budget_exhausted"
+          ]
+        },
+        "authorizationRequired": true,
+        "reason": "budget_exhausted",
+        "message": "This agent's budget is used up. Approve more to continue.",
+        "approvalId": "aap_8cb9fcf731f49999e7b0e5e47b9b893d",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_8cb9fcf731f49999e7b0e5e47b9b893d",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_8cb9fcf731f49999e7b0e5e47b9b893d"
+        },
+        "amountAtomic": "30000",
+        "limitAtomic": "20000",
+        "effectiveExpiresAt": "2026-12-02T09:14:20.406Z",
+        "authoritySnapshotDigest": "a46943aa42c7aa69bda236673267d67c7b2a2bc7f89f654b158b4261820d4462",
+        "preview": {
+          "action": "send",
+          "assetId": "usdc",
+          "symbol": "USDC",
+          "amountAtomic": "30000",
+          "requestAmountKind": "input",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "mint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "perPaymentAtomic": "30000",
+          "totalRemainingAtomic": "20000"
+        },
+        "account": null,
+        "execution": {
+          "status": "not-executed",
+          "signed": false,
+          "submitted": false
+        }
+      }
+    },
+    "prepare_needs_approval_waiting": {
+      "httpStatus": 403,
+      "body": {
+        "namespace": "dexter-governed-agent-action/v1",
+        "requestId": "req-prepare-0070",
+        "executed": false,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T09:14:20.633Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "40000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [
+            "per_payment_limit"
+          ],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "status": "needs-approval",
+        "intentId": "1b53010f-e246-4317-a2e1-5596c4a0c26f",
+        "planId": "1b53010f-e246-4317-a2e1-5596c4a0c26f",
+        "replayed": true,
+        "approval": {
+          "status": "owner-approval-required",
+          "reasons": [
+            "per_payment_limit"
+          ]
+        },
+        "authorizationRequired": true,
+        "reason": "per_payment_limit",
+        "message": "This send is waiting for your approval.",
+        "approvalId": "aap_b8483058b3527578724631e6970cd98a",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_b8483058b3527578724631e6970cd98a",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_b8483058b3527578724631e6970cd98a"
+        },
+        "effectiveExpiresAt": "2026-12-02T09:14:20.674Z",
+        "authoritySnapshotDigest": "deff8527deeac0fe5af026097ccfd613fd2312e1c18cdbdb25cb0a8c703149ee",
+        "preview": {
+          "action": "send",
+          "assetId": "usdc",
+          "symbol": "USDC",
+          "amountAtomic": "40000",
+          "requestAmountKind": "input",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "mint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "perPaymentAtomic": "30000",
+          "totalRemainingAtomic": "50000"
+        },
+        "account": null,
+        "execution": {
+          "status": "not-executed",
+          "signed": false,
+          "submitted": false
+        }
+      }
+    },
+    "execute_needs_approval_waiting": {
+      "httpStatus": 403,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "requestId": "req-execute-0070",
+        "intentId": "1b53010f-e246-4317-a2e1-5596c4a0c26f",
+        "operationId": "intent:1b53010f-e246-4317-a2e1-5596c4a0c26f",
+        "operationKey": null,
+        "attemptId": null,
+        "transactionSignature": null,
+        "executed": false,
+        "code": "per_payment_limit",
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T09:14:20.633Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "40000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [
+            "per_payment_limit"
+          ],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": null,
+        "status": "needs-approval",
+        "explanation": "This send is waiting for your approval.",
+        "authorizationRequired": true,
+        "reason": "per_payment_limit",
+        "message": "This send is waiting for your approval.",
+        "approvalId": "aap_b8483058b3527578724631e6970cd98a",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_b8483058b3527578724631e6970cd98a",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_b8483058b3527578724631e6970cd98a"
+        }
+      }
+    },
+    "prepare_needs_approval_after_expiry": {
+      "httpStatus": 403,
+      "body": {
+        "namespace": "dexter-governed-agent-action/v1",
+        "requestId": "req-prepare-0070",
+        "executed": false,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T09:14:20.633Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "40000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [
+            "per_payment_limit"
+          ],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "status": "needs-approval",
+        "intentId": "1b53010f-e246-4317-a2e1-5596c4a0c26f",
+        "planId": "1b53010f-e246-4317-a2e1-5596c4a0c26f",
+        "replayed": true,
+        "approval": {
+          "status": "owner-approval-required",
+          "reasons": [
+            "per_payment_limit"
+          ]
+        },
+        "authorizationRequired": true,
+        "reason": "per_payment_limit",
+        "message": "This send of $0.04 is over your $0.03 per-payment limit. Approve it or raise the limit.",
+        "approvalId": "aap_f84887c115218a4d41698bf939ed5d83",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_f84887c115218a4d41698bf939ed5d83",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_f84887c115218a4d41698bf939ed5d83"
+        },
+        "amountAtomic": "40000",
+        "limitAtomic": "30000",
+        "effectiveExpiresAt": "2026-12-02T09:14:20.736Z",
+        "authoritySnapshotDigest": "deff8527deeac0fe5af026097ccfd613fd2312e1c18cdbdb25cb0a8c703149ee",
+        "preview": {
+          "action": "send",
+          "assetId": "usdc",
+          "symbol": "USDC",
+          "amountAtomic": "40000",
+          "requestAmountKind": "input",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "mint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "perPaymentAtomic": "30000",
+          "totalRemainingAtomic": "50000"
+        },
+        "account": null,
+        "execution": {
+          "status": "not-executed",
+          "signed": false,
+          "submitted": false
+        }
+      }
+    },
+    "execute_needs_approval_after_expiry": {
+      "httpStatus": 403,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "requestId": "req-execute-0071",
+        "intentId": "1b53010f-e246-4317-a2e1-5596c4a0c26f",
+        "operationId": "intent:1b53010f-e246-4317-a2e1-5596c4a0c26f",
+        "operationKey": null,
+        "attemptId": null,
+        "transactionSignature": null,
+        "executed": false,
+        "code": "per_payment_limit",
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T09:14:20.633Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "40000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [
+            "per_payment_limit"
+          ],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": null,
+        "status": "needs-approval",
+        "explanation": "This send of $0.04 is over your $0.03 per-payment limit. Approve it or raise the limit.",
+        "authorizationRequired": true,
+        "reason": "per_payment_limit",
+        "message": "This send of $0.04 is over your $0.03 per-payment limit. Approve it or raise the limit.",
+        "approvalId": "aap_df7f132b2f5d0e0dd8a3fecb7a57ac66",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_df7f132b2f5d0e0dd8a3fecb7a57ac66",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_df7f132b2f5d0e0dd8a3fecb7a57ac66"
+        },
+        "amountAtomic": "40000",
+        "limitAtomic": "30000"
+      }
+    },
+    "prepare_owner_declined": {
+      "httpStatus": 422,
+      "body": {
+        "namespace": "dexter-governed-agent-action/v1",
+        "requestId": "req-prepare-0070",
+        "executed": false,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T09:14:20.633Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "40000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [
+            "owner_declined"
+          ],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
         "status": "refused",
-        "code": "budget_exhausted",
-        "explanation": "The permission has 20000 atomic units left.",
-        "retryable": false
+        "code": "owner_declined",
+        "explanation": "The owner of this Dexter Account declined this send. Nothing was sent.",
+        "retryable": false,
+        "intentId": "1b53010f-e246-4317-a2e1-5596c4a0c26f",
+        "approvalId": "aap_df7f132b2f5d0e0dd8a3fecb7a57ac66"
+      }
+    },
+    "execute_owner_declined": {
+      "httpStatus": 422,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "requestId": "req-execute-0072",
+        "intentId": "1b53010f-e246-4317-a2e1-5596c4a0c26f",
+        "operationId": "intent:1b53010f-e246-4317-a2e1-5596c4a0c26f",
+        "operationKey": null,
+        "attemptId": null,
+        "transactionSignature": null,
+        "executed": false,
+        "code": "owner_declined",
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T09:14:20.633Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "40000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [
+            "owner_declined"
+          ],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": null,
+        "status": "refused",
+        "explanation": "The owner of this Dexter Account declined this send. Nothing was sent.",
+        "approvalId": "aap_df7f132b2f5d0e0dd8a3fecb7a57ac66"
+      }
+    },
+    "prepare_approved_payment": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-agent-action/v1",
+        "requestId": "req-prepare-0080",
+        "executed": false,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T09:14:21.025Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "40000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "status": "prepared",
+        "intentId": "be586dae-dd84-4843-ad66-7b79bfd0afbf",
+        "planId": "be586dae-dd84-4843-ad66-7b79bfd0afbf",
+        "replayed": true,
+        "approval": {
+          "status": "approved",
+          "reasons": [
+            "per_payment_limit"
+          ],
+          "approvalId": "aap_b51773c8c00c429fd8d1b2d98ee76c58"
+        },
+        "effectiveExpiresAt": "2026-12-01T09:29:21.061Z",
+        "authoritySnapshotDigest": "deff8527deeac0fe5af026097ccfd613fd2312e1c18cdbdb25cb0a8c703149ee",
+        "preview": {
+          "action": "send",
+          "assetId": "usdc",
+          "symbol": "USDC",
+          "amountAtomic": "40000",
+          "requestAmountKind": "input",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "mint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "perPaymentAtomic": "30000",
+          "totalRemainingAtomic": "50000"
+        },
+        "account": null,
+        "execution": {
+          "status": "not-executed",
+          "signed": false,
+          "submitted": false
+        }
+      }
+    },
+    "execute_approved_payment": {
+      "httpStatus": 202,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "status": "pending",
+        "requestId": "req-execute-0080",
+        "intentId": "be586dae-dd84-4843-ad66-7b79bfd0afbf",
+        "operationId": "intent:be586dae-dd84-4843-ad66-7b79bfd0afbf",
+        "operationKey": "dd163bee8372fc2e4abe29c360f452b718e61f57be385d5f8006e2b0b713ef6c",
+        "attemptId": null,
+        "transactionSignature": "5arJU23Dnq7qRgymCpvjaUdZtqSw7HLvdxoSCnjLtDUgHz7P9oEdDoBkGCFcSU9mwqoXqcMWnzCbyUegWEtGWXWb",
+        "executed": true,
+        "code": null,
+        "explanation": null,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T09:14:21.025Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "40000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "submitted",
+          "settlement": "submission-pending",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": true
+          },
+          "reconciliation": {
+            "required": true,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": "82c277c2d015e079c873d72968ae247051506c3d7f680df3c05dca247cad449d"
+      }
+    },
+    "execute_one_use_other_payee_asks_again": {
+      "httpStatus": 403,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "requestId": "req-execute-0090",
+        "intentId": "b31796a2-6a69-4500-a7cb-59e358bfce99",
+        "operationId": "intent:b31796a2-6a69-4500-a7cb-59e358bfce99",
+        "operationKey": null,
+        "attemptId": null,
+        "transactionSignature": null,
+        "executed": false,
+        "code": "per_payment_limit",
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
+            "expiresAt": "2026-12-02T09:14:22.966Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "40000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [
+            "per_payment_limit"
+          ],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": null,
+        "status": "needs-approval",
+        "explanation": "This send of $0.04 is over your $0.03 per-payment limit. Approve it or raise the limit.",
+        "authorizationRequired": true,
+        "reason": "per_payment_limit",
+        "message": "This send of $0.04 is over your $0.03 per-payment limit. Approve it or raise the limit.",
+        "approvalId": "aap_519bce42314cca31dbac3b0886068cac",
+        "approvalUrl": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_519bce42314cca31dbac3b0886068cac",
+        "nextAction": {
+          "kind": "approve",
+          "url": "https://dexter.cash/account/agents/aac_acacacacacacacacacacacacacacacacacacacacacacacac/approve/aap_519bce42314cca31dbac3b0886068cac"
+        },
+        "amountAtomic": "40000",
+        "limitAtomic": "30000"
+      }
+    },
+    "prepare_approved_budget": {
+      "httpStatus": 200,
+      "body": {
+        "namespace": "dexter-governed-agent-action/v1",
+        "requestId": "req-prepare-0100",
+        "executed": false,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": null
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "56bb661fbb95c4257c700d1e0d12c67a4c7192d3237f6ddbdcfe51dcf97ee8f9",
+            "expiresAt": "2026-12-02T09:14:23.521Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "not-created",
+          "settlement": "not-submitted",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": false
+          },
+          "reconciliation": {
+            "required": false,
+            "availableToOwner": false
+          }
+        },
+        "status": "prepared",
+        "intentId": "bd92617c-345d-43a8-8f02-5c321e9026f7",
+        "planId": "bd92617c-345d-43a8-8f02-5c321e9026f7",
+        "replayed": true,
+        "approval": {
+          "status": "approved",
+          "reasons": [
+            "budget_exhausted"
+          ],
+          "approvalId": "aap_bf3cf24d689843109850c8ea0c331f56"
+        },
+        "effectiveExpiresAt": "2026-12-01T09:29:24.745Z",
+        "authoritySnapshotDigest": "0150447be10626f8bcc4f9962a2c8e91fd85efb39d4185efd73147c4e572fde5",
+        "preview": {
+          "action": "send",
+          "assetId": "usdc",
+          "symbol": "USDC",
+          "amountAtomic": "30000",
+          "requestAmountKind": "input",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "mint": "AB3FQHskSYuWVw4M9EpGdxNzrAjBNiYGpbH4CVzLFene",
+          "perPaymentAtomic": "30000",
+          "totalRemainingAtomic": "60000"
+        },
+        "account": null,
+        "execution": {
+          "status": "not-executed",
+          "signed": false,
+          "submitted": false
+        }
+      }
+    },
+    "execute_approved_budget": {
+      "httpStatus": 202,
+      "body": {
+        "namespace": "dexter-governed-agent-execute/v1",
+        "status": "pending",
+        "requestId": "req-execute-0100",
+        "intentId": "bd92617c-345d-43a8-8f02-5c321e9026f7",
+        "operationId": "intent:bd92617c-345d-43a8-8f02-5c321e9026f7",
+        "operationKey": "210525f8c7af03fd07e68ba6373b9bd5df196d060049e3dc3d94c707c5542a26",
+        "attemptId": null,
+        "transactionSignature": "4hUDyFCKz436xXPQedmMRRJf6Q8WxNNeziQjgwXQaSpwLtaDCicgghuLyKnMppctgAeUg9rangwJTHbzpkDRcWUV",
+        "executed": true,
+        "code": null,
+        "explanation": null,
+        "attribution": {
+          "actor": "agent",
+          "runtime": {
+            "source": "account-agent-connection",
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
+          },
+          "wallet": {
+            "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
+            "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm"
+          },
+          "grant": {
+            "authorityNamespace": "account-spending-permission",
+            "id": "56bb661fbb95c4257c700d1e0d12c67a4c7192d3237f6ddbdcfe51dcf97ee8f9",
+            "expiresAt": "2026-12-02T09:14:23.521Z"
+          }
+        },
+        "business": {
+          "action": "send",
+          "assetId": "usdc",
+          "amountAtomic": "30000",
+          "destinationOwner": "FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT",
+          "protocolId": "spl-transfer",
+          "lifecycle": "submitted",
+          "settlement": "submission-pending",
+          "finality": "not-final",
+          "executionSucceeded": null,
+          "programError": false,
+          "refusalOrEscalationReasons": [],
+          "ambiguity": {
+            "status": "none",
+            "retrySameRequestOnly": true
+          },
+          "reconciliation": {
+            "required": true,
+            "availableToOwner": false
+          }
+        },
+        "evidenceDigest": "6a66416f49b47cbb7cfa094c0d324c657b3da16007f7120f159b21b19a6b0a92"
       }
     },
     "execute_busy_pending": {
@@ -1503,14 +2393,66 @@
         "retryable": true
       }
     },
+    "prepare_raise_pending": {
+      "httpStatus": 503,
+      "headers": {
+        "retry-after": "2"
+      },
+      "body": {
+        "ok": false,
+        "error": "account_busy",
+        "reason": "raise_pending",
+        "retryable": true,
+        "message": "The owner is changing this agent's budget. Retry with the same Idempotency-Key in a moment."
+      }
+    },
+    "sends_raise_pending": {
+      "httpStatus": 503,
+      "headers": {
+        "retry-after": "2"
+      },
+      "body": {
+        "ok": false,
+        "error": "account_busy",
+        "reason": "raise_pending",
+        "retryable": true,
+        "message": "The owner is changing this agent's budget. Retry with the same operationId in a moment."
+      }
+    },
+    "execute_raise_pending": {
+      "httpStatus": 503,
+      "headers": {
+        "retry-after": "2"
+      },
+      "body": {
+        "ok": false,
+        "error": "account_busy",
+        "reason": "raise_pending",
+        "retryable": true,
+        "message": "The owner is changing this agent's budget. Retry with the same Idempotency-Key in a moment."
+      }
+    },
+    "reconcile_raise_pending": {
+      "httpStatus": 503,
+      "headers": {
+        "retry-after": "2"
+      },
+      "body": {
+        "ok": false,
+        "error": "account_busy",
+        "reason": "raise_pending",
+        "retryable": true,
+        "message": "The owner is changing this agent's budget. Retry with the same Idempotency-Key in a moment."
+      }
+    },
     "execute_after_expired_pending": {
       "httpStatus": 202,
       "body": {
         "namespace": "dexter-governed-agent-execute/v1",
         "status": "pending",
         "requestId": "req-execute-0031",
-        "intentId": "76fca303-20cc-44f4-a137-b556bcc549ca",
-        "operationId": "intent:76fca303-20cc-44f4-a137-b556bcc549ca",
+        "intentId": "d6b32761-31c0-4322-bd79-47c24183100a",
+        "operationId": "intent:d6b32761-31c0-4322-bd79-47c24183100a",
         "operationKey": "6954677ecf81180cbe16b07225d78875cc925da6652b87471ae884a7d09e50cb",
         "attemptId": null,
         "transactionSignature": "5y1tG7iWL6qk7ZYQJrHbFhjrW7GrJxA9LfbvfocrvFTvhkeyRafALmXxpCSNpStk9UApM5BwBqqfQbWXB1fkEZPS",
@@ -1521,8 +2463,8 @@
           "actor": "agent",
           "runtime": {
             "source": "account-agent-connection",
-            "agentId": "account-connection-actions-0001",
-            "connectionId": "account-connection-actions-0001"
+            "agentId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac",
+            "connectionId": "aac_acacacacacacacacacacacacacacacacacacacacacacacac"
           },
           "wallet": {
             "principal": "B5JnGdXsEsBAHhuPQZsJywAmz6hRhGDirTAeKchvPb3e",
@@ -1531,7 +2473,7 @@
           "grant": {
             "authorityNamespace": "account-spending-permission",
             "id": "7c6cf6d57eeb9fc67bd79c533f6b0b45c4dafcb71fe72924bf72a7b7e83fe7e3",
-            "expiresAt": "2026-12-02T08:25:47.052Z"
+            "expiresAt": "2026-12-02T09:14:31.475Z"
           }
         },
         "business": {
@@ -1619,7 +2561,7 @@
           "network": "solana-mainnet",
           "walletAddress": "AVvuhhvXJ6sMqfJkdiMjTKhwFNntGJhR1hZQRuQ8y2gm",
           "vaultPda": null,
-          "observedAt": "2026-12-01T08:25:50.159Z",
+          "observedAt": "2026-12-01T09:14:34.037Z",
           "contextSlot": 500,
           "holdingsComplete": true,
           "nextCursor": null,
@@ -1719,7 +2661,7 @@
                 "dexScreenerHeaderUrl": null,
                 "openGraphImageUrl": null
               },
-              "metadataObservedAt": "2026-12-01T08:25:50.159Z",
+              "metadataObservedAt": "2026-12-01T09:14:34.037Z",
               "marketContext": null,
               "registryIdentity": null
             },
@@ -1844,58 +2786,6 @@
       "body": {
         "ok": false,
         "error": "live_binding_not_found"
-      }
-    },
-    "execute_raise_pending": {
-      "httpStatus": 503,
-      "headers": {
-        "retry-after": "2"
-      },
-      "body": {
-        "ok": false,
-        "error": "account_busy",
-        "reason": "raise_pending",
-        "retryable": true,
-        "message": "The owner is changing this agent's budget. Retry with the same Idempotency-Key in a moment."
-      }
-    },
-    "prepare_raise_pending": {
-      "httpStatus": 503,
-      "headers": {
-        "retry-after": "2"
-      },
-      "body": {
-        "ok": false,
-        "error": "account_busy",
-        "reason": "raise_pending",
-        "retryable": true,
-        "message": "The owner is changing this agent's budget. Retry with the same Idempotency-Key in a moment."
-      }
-    },
-    "reconcile_raise_pending": {
-      "httpStatus": 503,
-      "headers": {
-        "retry-after": "2"
-      },
-      "body": {
-        "ok": false,
-        "error": "account_busy",
-        "reason": "raise_pending",
-        "retryable": true,
-        "message": "The owner is changing this agent's budget. Retry with the same Idempotency-Key in a moment."
-      }
-    },
-    "sends_raise_pending": {
-      "httpStatus": 503,
-      "headers": {
-        "retry-after": "2"
-      },
-      "body": {
-        "ok": false,
-        "error": "account_busy",
-        "reason": "raise_pending",
-        "retryable": true,
-        "message": "The owner is changing this agent's budget. Retry with the same operationId in a moment."
       }
     }
   }

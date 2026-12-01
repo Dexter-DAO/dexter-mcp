@@ -322,6 +322,7 @@ test('Account sessions get instructions for exactly the tools they list, with no
   assert.match(account, /Send USDC from the Account: call dexter_prepare_asset_action with action send, then dexter_execute_asset_action/);
   assert.match(account, /assetId usdc, amountAtomic in USDC base units/);
   assert.match(account, /account_busy means another payment from this Account is in flight and nothing was sent/);
+  assert.match(account, /held for the owner: Prepare or Execute returns needs-approval[\s\S]*call Prepare again with the same operationId and terms, or Execute the same intent/);
   assert.match(account, /call dexter_asset_action_status\. Call dexter_reconcile_asset_action only when/);
   assert.match(account, /# Report current work\n\nUse dexter_report_work/);
   assert.match(account, /What the Account holds[\s\S]*dexter_account_portfolio/);

@@ -46,6 +46,12 @@ const SENT = intentOf('execute_pending');
 const PREPARED_ONLY = intentOf('status_prepared');
 
 const send = (operationId, destinationOwner = PAYEE) => ({ operationId, action: 'send', assetId: 'usdc', amountAtomic: '30000', destinationOwner });
+// The request a Send capture answered, read from its own terms.
+const prepareFrom = (name) => {
+  const { requestId, business } = states[name].body;
+  return { ...send(requestId, business.destinationOwner), amountAtomic: business.amountAtomic };
+};
+const executeFrom = (name) => ({ operationId: states[name].body.requestId, intentId: states[name].body.intentId });
 
 // The request each capture answered, from accountAgentActions.pg.test.ts.
 const GOVERNED = {
@@ -59,16 +65,29 @@ const GOVERNED = {
   prepare_unauthenticated: ['prepare', send('req-prepare-0006')],
   prepare_no_connection: ['prepare', send('req-prepare-0007')],
   prepare_identity_field: ['prepare', send('req-prepare-0008')],
-  prepare_authority_used: ['prepare', send('req-prepare-0011')],
-  prepare_amount_exceeds_permission: ['prepare', { ...send('req-prepare-0050'), amountAtomic: '30001' }],
   prepare_asset_not_supported: ['prepare', { ...send('req-prepare-0051'), assetId: 'solana' }],
-  prepare_budget_exhausted: ['prepare', send('req-prepare-0052')],
   execute_pending: ['execute', { operationId: 'req-execute-0001', intentId: SENT }],
   execute_repeat: ['execute', { operationId: 'req-execute-0002', intentId: SENT }],
   execute_confirmed: ['execute', { operationId: 'req-execute-0003', intentId: SENT }],
-  execute_refused_permission_used: ['execute', { operationId: 'req-execute-0011', intentId: intentOf('execute_refused_permission_used') }],
   execute_busy_pending: ['execute', { operationId: 'req-execute-0021', intentId: SOME_INTENT }],
   execute_busy_locked: ['execute', { operationId: 'req-execute-0022', intentId: SOME_INTENT }],
+  prepare_authority_expired: ['prepare', prepareFrom('prepare_authority_expired')],
+  execute_refused_authority_expired: ['execute', executeFrom('execute_refused_authority_expired')],
+  // A Send over the permission is held for the owner (dexter-api 4b278540).
+  prepare_needs_approval_payment: ['prepare', prepareFrom('prepare_needs_approval_payment')],
+  prepare_needs_approval_budget: ['prepare', prepareFrom('prepare_needs_approval_budget')],
+  execute_needs_approval_budget: ['execute', executeFrom('execute_needs_approval_budget')],
+  prepare_needs_approval_waiting: ['prepare', prepareFrom('prepare_needs_approval_waiting')],
+  execute_needs_approval_waiting: ['execute', executeFrom('execute_needs_approval_waiting')],
+  prepare_needs_approval_after_expiry: ['prepare', prepareFrom('prepare_needs_approval_after_expiry')],
+  execute_needs_approval_after_expiry: ['execute', executeFrom('execute_needs_approval_after_expiry')],
+  prepare_owner_declined: ['prepare', prepareFrom('prepare_owner_declined')],
+  execute_owner_declined: ['execute', executeFrom('execute_owner_declined')],
+  prepare_approved_payment: ['prepare', prepareFrom('prepare_approved_payment')],
+  execute_approved_payment: ['execute', executeFrom('execute_approved_payment')],
+  execute_one_use_other_payee_asks_again: ['execute', executeFrom('execute_one_use_other_payee_asks_again')],
+  prepare_approved_budget: ['prepare', prepareFrom('prepare_approved_budget')],
+  execute_approved_budget: ['execute', executeFrom('execute_approved_budget')],
   // The owner's budget raise in flight (dexter-api 305db8fb).
   prepare_raise_pending: ['prepare', send('req-prepare-0060')],
   execute_raise_pending: ['execute', { operationId: 'req-execute-0060', intentId: SOME_INTENT }],
@@ -479,17 +498,17 @@ test('the Account portfolio says what each holding can do, never what it cannot'
   assert.deepEqual(sol.capabilities.map((c) => c.action), ['view', 'receive']);
 });
 
-test('the three permission refusals keep their plain reason and message, and nothing was prepared or paid', async (t) => {
+test('refusals keep their plain reason and message, and nothing was prepared or sent', async (t) => {
   const fetchImpl = { current: null };
   const { client } = await connectAccount(t, fetchImpl);
-  for (const [name, code, amount] of [
-    ['prepare_amount_exceeds_permission', 'amount_exceeds_permission', '0.030001 USDC (30001 base units)'],
-    ['prepare_budget_exhausted', 'budget_exhausted', '0.03 USDC (30000 base units)'],
-    ['prepare_asset_not_supported', 'asset_not_supported', null],
+  for (const [name, tool, code] of [
+    ['prepare_asset_not_supported', 'dexter_prepare_asset_action', 'asset_not_supported'],
+    ['prepare_authority_expired', 'dexter_prepare_asset_action', 'agent_authority_unavailable'],
+    ['execute_refused_authority_expired', 'dexter_execute_asset_action', 'WALLET_SEND_PERMISSION_UNAVAILABLE'],
   ]) {
     const seen = [];
     fetchImpl.current = captured(name, seen);
-    const result = await client.callTool({ name: 'dexter_prepare_asset_action', arguments: GOVERNED[name][1] });
+    const result = await client.callTool({ name: tool, arguments: GOVERNED[name][1] });
     const shown = result.structuredContent.presentation;
     const text = result.content.map((block) => block.text).join('\n');
     assert.equal(seen.length, 1, name);
@@ -498,18 +517,12 @@ test('the three permission refusals keep their plain reason and message, and not
     assert.equal(shown.status, 'refused', name);
     assert.equal(shown.code, code, name);
     assert.equal(shown.retryable, false, name);
-    assert.equal(shown.intentId ?? null, null, name);
     assert.equal(shown.transactionSignature, undefined, name);
     assert.ok(text.includes(states[name].body.explanation), `${name} keeps the API's message`);
-    if (amount) assert.ok(text.includes(`Send: ${amount} to ${PAYEE}.`), `${name} keeps the refused amount`);
-    // Nothing was prepared or paid, said in the present tense.
-    assert.match(text, /Nothing was prepared or sent\./, name);
-    assert.doesNotMatch(text, /\b(?:paid|submitted|confirmed|finalized)\b/i, name);
-    assert.doesNotMatch(text, /\byet\b|not available|coming soon/i, name);
+    assert.doesNotMatch(text, /\b(?:paid|submitted|confirmed|finalized)\b|\byet\b|not available|coming soon/i, name);
     assert.notEqual(shown.nextActions[0].tool, 'dexter_execute_asset_action', name);
   }
 });
-
 
 test('during the owner\'s budget raise, Prepare, Execute, Reconcile and the send wait: nothing sent, same request after retryAfterMs', async (t) => {
   const fetchImpl = { current: null };
@@ -547,4 +560,104 @@ test('a status read answers normally during a raise', async (t) => {
   // No raise answer exists for status: the Account schema refuses one.
   assert.equal(normalizeAccountGovernedResult({ operation: 'status', input: { intentId: SOME_INTENT }, httpStatus: 503,
     body: states.execute_raise_pending.body }).body.response.namespace, 'opendexter-governed-backend-failure/v1');
+});
+
+// ── Owner approval of a held Send (dexter-api 4b278540) ─────────────────────
+
+const APPROVE = /^https:\/\/dexter\.cash\/account\/agents\/aac_[0-9a-f]{48}\/approve\/aap_[0-9a-f]{32}$/;
+
+async function callCapture(client, fetchImpl, name) {
+  const [operation, input] = GOVERNED[name];
+  fetchImpl.current = captured(name);
+  const result = await client.callTool({ name: GOVERNED_ASSET_TOOL_NAMES[operation], arguments: input });
+  return { result, shown: result.structuredContent.presentation, text: result.content.map((block) => block.text).join('\n'), input };
+}
+
+test('a held Send asks the owner with the approve link and id, and resumes the same request, nothing sent', async (t) => {
+  const fetchImpl = { current: null };
+  const { client } = await connectAccount(t, fetchImpl);
+  for (const [name, reason, limit] of [
+    ['prepare_needs_approval_payment', 'per_payment_limit', '0.03'],
+    ['prepare_needs_approval_budget', 'budget_exhausted', '0.02'],
+    ['execute_needs_approval_budget', 'budget_exhausted', '0.02'],
+  ]) {
+    const body = states[name].body;
+    const { result, shown, text, input } = await callCapture(client, fetchImpl, name);
+    assert.equal(result.isError, true, name);
+    assert.equal(shown.status, 'needs-approval', name);
+    assert.equal(shown.reason, reason, name);
+    assert.equal(shown.code, reason, name);
+    assert.equal(shown.intentId, body.intentId, name);
+    assert.equal(shown.approvalId, body.approvalId, name);
+    assert.match(shown.approvalUrl, APPROVE, name);
+    assert.equal(shown.approvalUrl, body.approvalUrl, name);
+    assert.equal(shown.limit.amount, limit, name);
+    assert.ok(text.includes(body.message), name);
+    assert.ok(text.includes(`Owner approval link: ${body.approvalUrl}`), name);
+    assert.ok(text.includes(`Approval ID: ${body.approvalId}`), name);
+    assert.match(shown.summary, /held for the owner's approval, and nothing was sent/, name);
+    assert.deepEqual(shown.nextActions.map((step) => step.action), ['open_approval', 'retry_same_request'], name);
+    assert.equal(shown.nextActions[1].operationId, input.operationId, name);
+    assert.equal(shown.nextActions[1].intentId, body.intentId, name);
+    assert.match(shown.nextActions[1].reason, /same operationId/, name);
+    assert.doesNotMatch(text, /\b(?:paid|confirmed|finalized)\b|\byet\b|coming soon/i, name);
+  }
+});
+
+test('waiting returns the same ask; after expiry the same intent gets a new ask; another payee asks again', async (t) => {
+  const fetchImpl = { current: null };
+  const { client } = await connectAccount(t, fetchImpl);
+  const prepareWaiting = (await callCapture(client, fetchImpl, 'prepare_needs_approval_waiting')).shown;
+  const executeWaiting = (await callCapture(client, fetchImpl, 'execute_needs_approval_waiting')).shown;
+  assert.equal(prepareWaiting.intentId, executeWaiting.intentId);
+  assert.equal(prepareWaiting.approvalId, executeWaiting.approvalId);
+  assert.match(prepareWaiting.summary, /^This send is waiting for your approval\./);
+  const prepareExpired = (await callCapture(client, fetchImpl, 'prepare_needs_approval_after_expiry')).shown;
+  const executeExpired = (await callCapture(client, fetchImpl, 'execute_needs_approval_after_expiry')).shown;
+  assert.equal(prepareExpired.intentId, prepareWaiting.intentId);
+  assert.notEqual(prepareExpired.approvalId, prepareWaiting.approvalId);
+  assert.notEqual(executeExpired.approvalId, prepareWaiting.approvalId);
+  assert.equal(executeExpired.limit.amount, '0.03');
+  const other = (await callCapture(client, fetchImpl, 'execute_one_use_other_payee_asks_again')).shown;
+  assert.equal(other.status, 'needs-approval');
+  assert.match(other.approvalUrl, APPROVE);
+});
+
+test('a declined Send is final: the reason, the ask it answered, nothing sent and no retry', async (t) => {
+  const fetchImpl = { current: null };
+  const { client } = await connectAccount(t, fetchImpl);
+  for (const name of ['prepare_owner_declined', 'execute_owner_declined']) {
+    const { result, shown, text } = await callCapture(client, fetchImpl, name);
+    assert.equal(result.isError, true, name);
+    assert.equal(shown.status, 'refused', name);
+    assert.equal(shown.code, 'owner_declined', name);
+    assert.equal(shown.retryable, false, name);
+    assert.equal(shown.intentId, states[name].body.intentId, name);
+    assert.equal(shown.approvalId, states[name].body.approvalId, name);
+    assert.equal(shown.summary, 'The owner of this Dexter Account declined this send. Nothing was sent.', name);
+    assert.deepEqual(shown.nextActions, [{ action: 'use_returned_recovery', reason: 'The owner declined this Send. Tell the user, and do not send it again.' }], name);
+    assert.doesNotMatch(text, /\b(?:paid|confirmed|finalized)\b|\byet\b/i, name);
+  }
+});
+
+test('an approved Send prepares the same request and executes the same intent', async (t) => {
+  const fetchImpl = { current: null };
+  const { client } = await connectAccount(t, fetchImpl);
+  for (const [prepare, execute, label] of [
+    ['prepare_approved_payment', 'execute_approved_payment', 'payment'],
+    ['prepare_approved_budget', 'execute_approved_budget', 'budget'],
+  ]) {
+    const prepared = await callCapture(client, fetchImpl, prepare);
+    const body = states[prepare].body;
+    assert.equal(prepared.result.isError, false, label);
+    assert.equal(prepared.shown.status, 'prepared', label);
+    assert.equal(prepared.shown.approval.status, 'approved', label);
+    assert.equal(prepared.shown.summary, 'The owner approved this Send. It is prepared and ready to execute. Nothing has been sent.', label);
+    assert.equal(body.replayed, true, `${label}: the same Prepare request returns the held intent`);
+    assert.deepEqual(prepared.shown.nextActions[0].arguments, { operationId: `execute:${body.intentId}`, intentId: body.intentId }, label);
+    const executed = await callCapture(client, fetchImpl, execute);
+    assert.equal(executed.shown.intentId, body.intentId, label);
+    assert.equal(executed.shown.status, 'pending', label);
+    assert.equal(executed.shown.transactionSignature, states[execute].body.transactionSignature, label);
+  }
 });

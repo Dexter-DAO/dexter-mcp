@@ -264,3 +264,25 @@ test('once the raise lands, x402_status on the same checkRequestId re-runs the s
   assert.equal(recovered.paymentOptions[0].amountAtomic, '30000');
   assert.equal(recovered.paymentOptions[0].priceFormatted, '0.03 USDC');
 });
+
+test('a different request under a saved check ID is a 409 conflict: nothing checked or paid, no automatic retry', async () => {
+  const { buildHostedCheckStatusModelResult } = await import('../lib/open-check-result.mjs');
+  const { applyOpenToolResultPolicy } = await import('../lib/open-tool-contracts.mjs');
+  const { withOpenResultText } = await import('../lib/open-result-text.mjs');
+  const { body, httpStatus } = states.check_raise_pending_request_conflict;
+  for (const r of [
+    buildHostedCheckStatusModelResult({ checkRequestId: body.checkRequestId, checkResult: { ...body, httpStatus } }),
+    fields(check('check_raise_pending_request_conflict')),
+  ]) {
+    assert.equal(r.ok, false);
+    assert.equal(r.error, 'check_request_conflict');
+    assert.equal(r.retryable, false);
+    assert.equal(r.intentId, null);
+    assert.equal(r.executionGuidance.nextAction, 'stop');
+    assert.equal(r.message, 'This check ID belongs to a different request, so nothing was checked or paid.');
+    const text = withOpenResultText('x402_status', applyOpenToolResultPolicy('x402_status',
+      { content: [{ type: 'text', text: JSON.stringify(r) }], structuredContent: r, isError: true })).content[0].text;
+    assert.match(text, /^This check ID belongs to a different request, so nothing was checked or paid\./);
+    assert.doesNotMatch(text, /could not be confirmed|\byet\b/);
+  }
+});
