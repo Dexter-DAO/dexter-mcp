@@ -1,5 +1,5 @@
 // Real dexter-api Account agent-tool responses (API FEATURE MOVE,
-// feat/account-agent-actions 51b77d19, accountAgentActions.pg.test.ts) replayed
+// feat/account-agent-actions 19d63d33, accountAgentActions.pg.test.ts) replayed
 // through dexter-mcp's real clients, normalizers, result policy and MCP SDK.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,7 +39,11 @@ const NOW = Date.parse('2026-12-01T03:05:00.000Z');
 const API = 'https://api.dexter.test';
 const PAYEE = 'FR5pWwinRBn35GNhg7bsvw8Q13kRept2pm561DwZCQzT';
 const OTHER = 'AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9';
+// An intent no capture names, for refusals that answer before any lookup.
 const SOME_INTENT = '5806a6e4-cf37-4a77-9636-28da189ee79b';
+const intentOf = (name) => states[name].body.intentId;
+const SENT = intentOf('execute_pending');
+const PREPARED_ONLY = intentOf('status_prepared');
 
 const send = (operationId, destinationOwner = PAYEE) => ({ operationId, action: 'send', assetId: 'usdc', amountAtomic: '30000', destinationOwner });
 
@@ -56,23 +60,26 @@ const GOVERNED = {
   prepare_no_connection: ['prepare', send('req-prepare-0007')],
   prepare_identity_field: ['prepare', send('req-prepare-0008')],
   prepare_authority_used: ['prepare', send('req-prepare-0011')],
-  execute_pending: ['execute', { operationId: 'req-execute-0001', intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
-  execute_repeat: ['execute', { operationId: 'req-execute-0002', intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
-  execute_confirmed: ['execute', { operationId: 'req-execute-0003', intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
-  execute_refused_permission_used: ['execute', { operationId: 'req-execute-0011', intentId: 'b204afce-e2e2-4855-a8be-09f5815219b3' }],
+  prepare_amount_exceeds_permission: ['prepare', { ...send('req-prepare-0050'), amountAtomic: '30001' }],
+  prepare_asset_not_supported: ['prepare', { ...send('req-prepare-0051'), assetId: 'solana' }],
+  prepare_budget_exhausted: ['prepare', send('req-prepare-0052')],
+  execute_pending: ['execute', { operationId: 'req-execute-0001', intentId: SENT }],
+  execute_repeat: ['execute', { operationId: 'req-execute-0002', intentId: SENT }],
+  execute_confirmed: ['execute', { operationId: 'req-execute-0003', intentId: SENT }],
+  execute_refused_permission_used: ['execute', { operationId: 'req-execute-0011', intentId: intentOf('execute_refused_permission_used') }],
   execute_busy_pending: ['execute', { operationId: 'req-execute-0021', intentId: SOME_INTENT }],
   execute_busy_locked: ['execute', { operationId: 'req-execute-0022', intentId: SOME_INTENT }],
-  execute_after_expired_pending: ['execute', { operationId: 'req-execute-0031', intentId: '41b878d9-0b0c-44e0-b18b-2969a9105913' }],
+  execute_after_expired_pending: ['execute', { operationId: 'req-execute-0031', intentId: intentOf('execute_after_expired_pending') }],
   execute_unauthenticated: ['execute', { operationId: 'req-execute-0041', intentId: SOME_INTENT }],
   execute_intent_not_found: ['execute', { operationId: 'req-execute-0042', intentId: SOME_INTENT }],
   execute_intent_expired: ['execute', { operationId: 'req-execute-0043', intentId: SOME_INTENT }],
-  status_submitted: ['status', { intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
-  status_confirmed: ['status', { intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
-  status_prepared: ['status', { intentId: '39bff2d8-6e98-4ebf-8013-e66d0b31e8a3' }],
+  status_submitted: ['status', { intentId: SENT }],
+  status_confirmed: ['status', { intentId: SENT }],
+  status_prepared: ['status', { intentId: PREPARED_ONLY }],
   status_intent_not_found: ['status', { intentId: SOME_INTENT }],
-  reconcile_advanced: ['reconcile', { intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
-  reconcile_already_final: ['reconcile', { intentId: '3666b2d0-3136-4f18-b520-ab9c2b0ff507' }],
-  reconcile_not_required: ['reconcile', { intentId: '39bff2d8-6e98-4ebf-8013-e66d0b31e8a3' }],
+  reconcile_advanced: ['reconcile', { intentId: SENT }],
+  reconcile_already_final: ['reconcile', { intentId: SENT }],
+  reconcile_not_required: ['reconcile', { intentId: PREPARED_ONLY }],
   history: ['history', {}],
   history_page_1: ['history', { limit: 1 }],
   history_page_2: ['history', { limit: 1, cursor: states.history_page_1.body.nextCursor }],
@@ -149,9 +156,9 @@ test('each profile admits only its own sign-in\'s paths', () => {
 test('governed calls on the Account profile go to /api/account/agent with the request\'s idempotency key', async () => {
   for (const [name, path, key, body] of [
     ['prepare_send_prepared', '/api/account/agent/actions/prepare', 'req-prepare-0001', { action: 'send', assetId: 'usdc', amountAtomic: '30000', destinationOwner: PAYEE }],
-    ['execute_pending', '/api/account/agent/transactions/3666b2d0-3136-4f18-b520-ab9c2b0ff507/execute', 'req-execute-0001', {}],
-    ['status_submitted', '/api/account/agent/transactions/3666b2d0-3136-4f18-b520-ab9c2b0ff507/status', '', null],
-    ['reconcile_advanced', '/api/account/agent/transactions/3666b2d0-3136-4f18-b520-ab9c2b0ff507/reconcile', '', {}],
+    ['execute_pending', `/api/account/agent/transactions/${SENT}/execute`, 'req-execute-0001', {}],
+    ['status_submitted', `/api/account/agent/transactions/${SENT}/status`, '', null],
+    ['reconcile_advanced', `/api/account/agent/transactions/${SENT}/reconcile`, '', {}],
     ['history_page_1', '/api/account/agent/transactions/history?limit=1', '', null],
   ]) {
     const [operation, input] = GOVERNED[name];
@@ -296,7 +303,8 @@ test('prepared Send leads to one Execute of the same intent; confirmed leads to 
   const fetchImpl = { current: captured('prepare_send_prepared') };
   const { client } = await connectAccount(t, fetchImpl);
   const prepared = (await client.callTool({ name: 'dexter_prepare_asset_action', arguments: GOVERNED.prepare_send_prepared[1] })).structuredContent.presentation;
-  assert.deepEqual(prepared.nextActions[0].arguments, { operationId: `execute:${SOME_INTENT}`, intentId: SOME_INTENT });
+  const preparedIntent = intentOf('prepare_send_prepared');
+  assert.deepEqual(prepared.nextActions[0].arguments, { operationId: `execute:${preparedIntent}`, intentId: preparedIntent });
   assert.deepEqual(prepared.preview.amount, { amount: '0.03', symbol: 'USDC', amountAtomic: '30000', decimals: 6 });
   assert.equal(prepared.preview.totalRemaining.amount, '0.05');
   fetchImpl.current = captured('execute_confirmed');
@@ -353,7 +361,9 @@ test('an Account answer on a Vault session fails the Vault result policy, and th
 
 test('every work-report capture keeps its acknowledgement or error through the real client and builder', async () => {
   for (const [name, input] of Object.entries(WORK)) {
-    const body = await callAgentWorkReportBackend({ apiBase: API, secret: SECRET, input, mcpSessionId: SESSION, now: NOW, rail: 'account', fetchImpl: captured(name) });
+    // The client refuses a report observed in its future, so read at the recording's time.
+    const recordedAt = Date.parse(states.work_accepted.body.report.observedAt);
+    const body = await callAgentWorkReportBackend({ apiBase: API, secret: SECRET, input, mcpSessionId: SESSION, now: recordedAt, rail: 'account', fetchImpl: captured(name) });
     assert.deepEqual(body, states[name].body, name);
     const result = buildAgentWorkReportModelResult({ input, result: body });
     assert.equal(result.isError === true, states[name].httpStatus !== 200, name);
@@ -462,3 +472,35 @@ test('the Account portfolio says what each holding can do, never what it cannot'
   assert.deepEqual(sol.availableActions, ['view', 'receive']);
   assert.deepEqual(sol.capabilities.map((c) => c.action), ['view', 'receive']);
 });
+
+test('the three permission refusals keep their plain reason and message, and nothing was prepared or paid', async (t) => {
+  const fetchImpl = { current: null };
+  const { client } = await connectAccount(t, fetchImpl);
+  for (const [name, code, amount] of [
+    ['prepare_amount_exceeds_permission', 'amount_exceeds_permission', '0.030001 USDC (30001 base units)'],
+    ['prepare_budget_exhausted', 'budget_exhausted', '0.03 USDC (30000 base units)'],
+    ['prepare_asset_not_supported', 'asset_not_supported', null],
+  ]) {
+    const seen = [];
+    fetchImpl.current = captured(name, seen);
+    const result = await client.callTool({ name: 'dexter_prepare_asset_action', arguments: GOVERNED[name][1] });
+    const shown = result.structuredContent.presentation;
+    const text = result.content.map((block) => block.text).join('\n');
+    assert.equal(seen.length, 1, name);
+    assert.equal(result.isError, true, name);
+    assert.deepEqual(Object.keys(result.structuredContent), ['presentation'], name);
+    assert.equal(shown.status, 'refused', name);
+    assert.equal(shown.code, code, name);
+    assert.equal(shown.retryable, false, name);
+    assert.equal(shown.intentId ?? null, null, name);
+    assert.equal(shown.transactionSignature, undefined, name);
+    assert.ok(text.includes(states[name].body.explanation), `${name} keeps the API's message`);
+    if (amount) assert.ok(text.includes(`Send: ${amount} to ${PAYEE}.`), `${name} keeps the refused amount`);
+    // Nothing was prepared or paid, said in the present tense.
+    assert.match(text, /Nothing was prepared or sent\./, name);
+    assert.doesNotMatch(text, /\b(?:paid|submitted|confirmed|finalized)\b/i, name);
+    assert.doesNotMatch(text, /\byet\b|not available|coming soon/i, name);
+    assert.notEqual(shown.nextActions[0].tool, 'dexter_execute_asset_action', name);
+  }
+});
+
