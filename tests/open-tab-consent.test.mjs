@@ -74,11 +74,15 @@ test('missing connection and malformed input stop before API access', async () =
   assert.equal((await handler({ ...args, wallet: 'caller-selected' })).structuredContent.error, 'invalid_tab_preparation_terms');
   assert.equal(calls, 0);
   assert.throws(() => buildOpenX402IntentRequest('tabPrepare', { ...args, sessionId: session, expiresAtUnix: Infinity }), /invalid_tab_expiry/);
-  for (const capacity of ['0', '-1', '1.5', 1500000]) {
+  for (const capacity of ['0', '-1', '1.5', 1500000, '26', '5000000']) {
     assert.equal((await handler({ ...args, maxRevolvingCapacityAtomic: capacity })).structuredContent.error, 'invalid_tab_preparation_terms');
     assert.throws(() => buildOpenX402IntentRequest('tabPrepare', { ...args, sessionId: session,
       maxRevolvingCapacityAtomic: capacity }), /invalid_tab_revolving_capacity/);
   }
+  assert.deepEqual(
+    buildOpenX402IntentRequest('tabPrepare', { ...args, sessionId: session, maxRevolvingCapacityAtomic: '25' }),
+    { mcp_session_id: session, intentId, maxAmountAtomic: '25', expiresAtUnix: args.expiresAtUnix, maxRevolvingCapacityAtomic: '25' },
+  );
   assert.equal(calls, 0);
 });
 
