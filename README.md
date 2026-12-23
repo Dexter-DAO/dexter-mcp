@@ -20,7 +20,7 @@
 Dexter is the first to split the account from the key. A
 [Dexter Account](https://dexter.cash) keeps one address, its balance and its
 open commitments while the keys, people and software that operate it are
-replaced. OpenDexter, one of the two servers here, lets an AI client use it over
+replaced. OpenDexter, one of the two servers here, lets an AI client pay for services over
 OAuth within limits the owner sets, without giving the model a key. OpenDexter
 still runs on the earlier Vault program on Solana mainnet. The current Account
 programs run on Solana devnet, with test records in
