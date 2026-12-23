@@ -17,9 +17,10 @@ The canonical `https://open.dexter.cash/mcp` resource requires OAuth
 `scope=vault` before MCP initialization, tool discovery, or invocation. One
 successful authorization covers discovery and search, exact request checks,
 wallet and portfolio reads, identity-gated access, payment, and governed
-actions. The authorized roster has seventeen tools. Sixteen are model-visible
-to the Primary runtime; other connected clients retain fifteen model-visible tools.
-`indexter_discover` is app-only:
+actions. The authorized roster has eighteen tools, all model-visible to the
+Primary runtime. Other connected clients list seventeen, without `dexter_trade`.
+`indexter_discover` and `dexter_wallet_portfolio` can also be called from their
+widgets:
 
 - `indexter_discover`
 - `indexter_search`
@@ -28,6 +29,7 @@ to the Primary runtime; other connected clients retain fifteen model-visible too
 - `x402_fetch`
 - `x402_status`
 - `x402_access`
+- `x402_prepare_tab`
 - `dexter_wallet`
 - `dexter_wallet_portfolio`
 - `dexter_find_assets`
@@ -40,7 +42,7 @@ to the Primary runtime; other connected clients retain fifteen model-visible too
 - `dexter_trade` (Primary-only)
 
 Only the admitted Primary runtime can discover or call `dexter_trade`. The
-public manifest and other connected clients list sixteen tools. A trade prepares,
+public manifest and other connected clients list seventeen tools. A trade prepares,
 re-quotes when needed, and submits once; answer and refusal bodies pass through
 unchanged. Transport failures leave the outcome uncertain.
 
@@ -48,7 +50,7 @@ Each tool carries the OAuth security scheme and requires the current vault
 Bearer on every invocation. The authenticated MCP session supplies the durable
 wallet binding used by wallet, portfolio, payment, and governed-action tools.
 
-There are no public aliases, tab tools, purchase-mode selectors,
+There are no public aliases, purchase-mode selectors,
 `PreparedPurchase` inputs, card tools, model-callable owner-decision tools, or
 public `dexter_authorize_asset_action` tool.
 
@@ -73,13 +75,13 @@ in their receipts.
 
 ## Public purchase wire contract
 
-### `indexter_search` and app-only `indexter_discover`
+### `indexter_search` and `indexter_discover`
 
-Use `indexter_search` once for every model-led Indexter request. Pass the
+Start each service request with one `indexter_search` call. Pass the
 user's complete natural-language query. The server deterministically routes
 broad, malformed, or ambiguous prompts to an overview, named-provider
 questions to that provider, and concrete requests to task search. Do not fan
-out into multiple searches or call `indexter_discover` from the model.
+out into multiple searches.
 Neither operation depends on a wallet read. Both still require the connector's
 OAuth grant because every tool on this hosted surface is protected.
 
@@ -94,7 +96,7 @@ facts. The endpoint evidence states are
 Endpoint totals live under `summary.endpointCatalog`; the separate
 `summary.returnedProviderCount` reports only the providers in that response.
 
-`indexter_discover` remains available only to the app for browsing. Endpoint
+`indexter_discover` browses featured providers or one provider's catalog. Endpoint
 and Actor pagination use separate opaque cursors. A continuation call copies
 the relevant `page.nextCursor` exactly; callers must not decode, alter, or
 replace it with a numeric offset. Task search is capped and does not paginate.

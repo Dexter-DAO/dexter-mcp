@@ -124,16 +124,16 @@ test('hosted source documentation states the current opaque-intent product contr
   for (const name of OPEN_TOOL_NAMES) {
     assert.ok(currentContract.includes(`\`${name}\``), name);
   }
-  assert.match(currentContract, /seventeen(?:-tool| tools)/i);
+  assert.match(currentContract, /eighteen(?:-tool| tools)/i);
 
   for (const name of OPEN_TOOL_NAMES) {
     assert.ok(readme.includes(`\`${name}\``), name);
   }
-  assert.match(readme, /health-reported\s+release identity and 17-tool server roster/i);
+  assert.match(readme, /health-reported\s+release identity and 18-tool server roster/i);
   assert.match(readme, /authenticated `tools\/list`/i);
-  assert.match(readme, /16[- ]model-visible(?: tools)? plus one app-only/i);
-  assert.match(readme, /authorized server roster is 17 registered tools/i);
-  assert.match(readme, /visibility metadata exposes 16 of these tools to the model/i);
+  assert.match(readme, /18 model-visible tools for the Primary \(17 for\s+other clients\)/i);
+  assert.match(readme, /authorized server roster is 18 registered tools/i);
+  assert.match(readme, /visibility metadata exposes all 18 tools to the model/i);
   assert.match(readme, /replaces only\s+`dexter-open-mcp`/i);
   assert.match(readme, /full `dexter-mcp` PID, path,\s+configuration, and restart counters remain unchanged/i);
   assert.doesNotMatch(readme, /deletes both named PM2\s+processes/i);

@@ -9,12 +9,22 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Dexter-DAO/dexter-api">Dexter API</a>
-  · <a href="https://github.com/Dexter-DAO/dexter-fe">Dexter FE</a>
+  <a href="https://dexter.cash">Dexter</a>
+  · <a href="https://docs.dexter.cash/docs/">Docs</a>
   · <strong>Dexter MCP</strong>
-  · <a href="https://github.com/Dexter-DAO/dexter-vault">Dexter Vault</a>
-  · <a href="https://github.com/Dexter-DAO/dexter-facilitator">Dexter Facilitator</a>
+  · <a href="https://github.com/Dexter-DAO/opendexter-ide">OpenDexter</a>
+  · <a href="https://github.com/Dexter-DAO/dexter-connect">Connect</a>
+  · <a href="https://github.com/Dexter-DAO/dexter-x402-sdk">x402 SDK</a>
 </p>
+
+Dexter is the first to split the account from the key. A
+[Dexter Account](https://dexter.cash) keeps one address, its balance and its
+open commitments while the keys, people and software that operate it are
+replaced. OpenDexter, one of the two servers here, lets an AI client use it over
+OAuth within limits the owner sets, without giving the model a key. OpenDexter
+still runs on the earlier Vault program on Solana mainnet. The current Account
+programs run on Solana devnet, with test records in
+[dexter-article-evidence](https://github.com/Dexter-DAO/dexter-article-evidence).
 
 This repository contains one codebase for two independently deployed OAuth MCP
 services and the shared `@dexterai/x402-core` package:
@@ -95,13 +105,12 @@ that also authenticates the provenance bytes. It replaces only
 `dexter-open-mcp`, while proving the separate full `dexter-mcp` PID, path,
 configuration, and restart counters remain unchanged. It verifies the new
 public process's PM2 and kernel paths, protected environment, health-reported
-release identity and 17-tool server roster, and public asset bytes and MIME
+release identity and 18-tool server roster, and public asset bytes and MIME
 types before `pm2 save`. Any mismatch independently restores and re-verifies
 the prior public OpenDexter process without restarting the private service. It
 never reloads or updates an existing process in place. The OAuth challenge,
-authenticated `tools/list`, 16-model-visible plus one app-only visibility split
-for the Primary (15 plus one for other clients),
-and real-user experience remain separate post-deploy proof gates. This is still
+authenticated `tools/list`, the 18 model-visible tools for the Primary (17 for
+other clients), and real-user experience remain separate post-deploy proof gates. This is still
 activation, not authorization to deploy.
 
 ---
@@ -116,7 +125,7 @@ portfolio reads, identity-gated access, payment, and governed actions on the
 same connection. Consequential calls still require the exact user instruction
 or bounded policy authority described below.
 
-The authorized server roster is 17 registered tools:
+The authorized server roster is 18 registered tools:
 
 1) `indexter_discover`
 2) `indexter_search`
@@ -125,21 +134,26 @@ The authorized server roster is 17 registered tools:
 5) `x402_fetch`
 6) `x402_status`
 7) `x402_access`
-8) `dexter_wallet`
-9) `dexter_wallet_portfolio`
-10) `dexter_prepare_asset_action`
-11) `dexter_execute_asset_action`
-12) `dexter_asset_action_status`
-13) `dexter_reconcile_asset_action`
-14) `dexter_wallet_history`
-15) `dexter_report_work`
-16) `dexter_find_assets`
-17) `dexter_trade` (Primary-only)
+8) `x402_prepare_tab`
+9) `dexter_wallet`
+10) `dexter_wallet_portfolio`
+11) `dexter_prepare_asset_action`
+12) `dexter_execute_asset_action`
+13) `dexter_asset_action_status`
+14) `dexter_reconcile_asset_action`
+15) `dexter_wallet_history`
+16) `dexter_report_work`
+17) `dexter_find_assets`
+18) `dexter_trade` (Primary-only)
 
 `dexter_trade` buys or sells the confirmed investment and amount in one call.
 Only the admitted Primary runtime can discover or call it; the public manifest
-and other connected clients retain sixteen tools. Its answer and refusal bodies
+and other connected clients retain seventeen tools. Its answer and refusal bodies
 pass through unchanged. A failed call can have an uncertain outcome.
+
+`x402_prepare_tab` prepares a Tab permission for one checked purchase. It takes
+the purchase's `intentId`, an exact USDC amount and an expiry, and returns a link
+where the account owner approves the proposed terms. Payment is a separate call.
 
 `dexter_find_assets` searches stock products and token candidates beyond the connected wallet holdings. It accepts a company name, ticker or exact mint. Stock results preserve issuer identity and expose catalog pagination. Token results cover the provider search batch. Prepare checks whether the connected wallet can trade the selected asset.
 
@@ -168,20 +182,20 @@ session reference. `X-Dexter-Seed-Request-Id` carries that generated ID to the
 API for log correlation. These diagnostics exclude credentials and response
 bodies. Recovery keeps the original session and operation identifiers.
 
-The MCP Apps visibility metadata exposes 16 of these tools to the model in
-the Primary runtime and 15 in other clients that honor it. The remaining registered tool, `indexter_discover`, is
-reserved for app browsing. Text-only clients use `indexter_search` and its
+The MCP Apps visibility metadata exposes all 18 tools to the model in the
+Primary runtime and 17 in other clients. `indexter_discover` and
+`dexter_wallet_portfolio` can also be called from their widgets. Text-only clients use `indexter_search` and its
 structured result; MCP Apps clients render the widget, with additional
 ChatGPT display controls where supported.
 
-`indexter_search` is the only model-visible Indexter entry. It accepts the
+`indexter_search` is the main Indexter entry. It accepts the
 user's natural-language request and selects a curated overview, one provider,
 or task search on the server. Broad and ambiguous requests use the overview;
 named-provider questions use the provider view; concrete requests use task
 search. Ambiguous provider names are resolved against the current catalog,
 including lowercase names. An explicit catalog miss falls back to task search;
-an unavailable catalog returns an error. Task search returns at most twelve results. `indexter_discover` remains
-registered for widget browsing and is hidden from the model. Endpoint and Actor
+an unavailable catalog returns an error. Task search returns at most twelve results. `indexter_discover` browses
+featured providers or one provider's catalog. Endpoint and Actor
 cursors are separate opaque values and must be copied unchanged. Neither tool
 requires a wallet read.
 
@@ -324,10 +338,10 @@ shows selected details from widget metadata. Historical v1 results, including
 [portfolio read contract](docs/contracts/PORTFOLIO-SELECTED-READ-V2.md).
 
 **How the npm package connects.** `@dexterai/opendexter` is independently
-versioned. Published version `1.25.2` runs a local stdio proxy for Codex,
+versioned. Published version `1.25.5` runs a local stdio proxy for Codex,
 Claude Code, and other clients, forwarding account-bound tools to the hosted
 OpenDexter runtime with an OAuth bearer obtained through `opendexter connect`.
-Payments use the connected Dexter Wallet's server-verified grant. Connecting
+Payments use the connected Dexter Account's server-verified grant. Connecting
 the CLI alone does not establish spending authority. Package installation,
 connection guidance, and the seller-side `opendexter audition <url>` command
 live in [Dexter-DAO/opendexter-ide](https://github.com/Dexter-DAO/opendexter-ide).
@@ -336,8 +350,8 @@ live in [Dexter-DAO/opendexter-ide](https://github.com/Dexter-DAO/opendexter-ide
 |---|---|---|
 | Transport | Hosted HTTP MCP | Local stdio proxy to hosted HTTP MCP |
 | Authorization | OAuth required before discovery and use | OAuth bearer for account-bound tools; hosted grant for payments |
-| Wallet identity | Durable passkey wallet bound to the authenticated MCP session | Connected Dexter Wallet bound to the authenticated session |
-| Executable roster | Sixteen tools on one authorized connection | Independently versioned; verify the installed package |
+| Account identity | Durable passkey wallet bound to the authenticated MCP session | Connected Dexter Account bound to the authenticated session |
+| Executable roster | Seventeen tools on one authorized connection | Independently versioned; verify the installed package |
 | Seller onboarding | Not exposed as a hosted tool | `opendexter audition <url>` |
 | Best for | ChatGPT, Claude, hosted agents | Codex, Claude Code, CLI agents |
 
@@ -352,7 +366,7 @@ It is a source candidate, not proof of deployment or end-to-end settlement.
 
 ## Dexter MCP: the authenticated server
 
-The authenticated server at `mcp.dexter.cash/mcp` exposes the broader Dexter platform surface over OAuth-authenticated HTTPS, reusing the managed Dexter wallet infrastructure for automatic payment. It's what the Dexter brand connector on Claude and ChatGPT talks to.
+The authenticated server at `mcp.dexter.cash/mcp` exposes the broader Dexter platform surface over OAuth-authenticated HTTPS, reusing Dexter's managed wallet infrastructure for automatic payment. It's what the Dexter brand connector on Claude and ChatGPT talks to.
 
 Source: `http-server-oauth.mjs`.
 
@@ -431,7 +445,8 @@ Tool bundles live under `toolsets/<name>/index.mjs` and register themselves thro
 
 | Bundle | What it does |
 |---|---|
-| `x402` | Auto-registered paid resources from dexter-api (slippage sentinel, Jupiter quote, Twitter topic analysis, Solscan trending, Sora/meme jobs, GMGN snapshot, etc). Updates itself whenever `/api/x402/resources` changes. |
+| `x402` | Paid APIs from the Dexter x402 catalog, registered automatically. The set follows `/api/x402/resources` as it changes. |
+| `x402-client` | Service discovery through Indexter, with x402 checks, purchases and status for signed-in users. |
 | `wallet` | Session-aware helpers (`resolve_wallet`, `list_my_wallets`, `set_session_wallet_override`, `auth_info`) backed by the Supabase resolver. |
 | `solana` | Managed Solana trading utilities (`solana_resolve_token`, balance listings, swap preview/execute) proxied through `dexter-api` with entitlement checks. |
 | `markets` | `markets_fetch_ohlcv` over Birdeye v3 pair data, auto-selecting the top-liquidity pair when only a mint is supplied. |
@@ -439,8 +454,12 @@ Tool bundles live under `toolsets/<name>/index.mjs` and register themselves thro
 | `general` | Tavily-backed web `search` with depth + answer summaries plus a `fetch` helper for realtime research. |
 | `hyperliquid` | `hyperliquid_markets`, `hyperliquid_opt_in`, `hyperliquid_perp_trade` for Hyperliquid copy-trading. |
 | `codex` | Bridges MCP clients to the Codex CLI via `codex_start`, `codex_reply`, `codex_exec`. Off by default: the Codex CLI runs on the server, so these tools are registered only when `DEXTER_MCP_ENABLE_CODEX_TOOLS=1`. |
-| `pumpstream` | `pumpstream_live_summary` view of `https://pump.dexter.cash/api/live` with filters, sort, viewer/USD floors. |
-| `stream` | DexterVision shout utilities (`stream_public_shout`, `stream_shout_feed`). |
+| `identity` | ERC-8004 identity and reputation tools. |
+| `bundles` | Creation, discovery and access management for user bundles. |
+
+Three older bundles still register by default: `pumpstream`, `stream` and
+`pokedexter`. The feed behind `pumpstream`, `https://pump.dexter.cash/api/live`,
+returned HTTP 502 on December 23, 2026.
 
 Each tool exposes an `_meta` block so downstream clients can group or gate consistently:
 
@@ -488,7 +507,7 @@ Supabase interactions flow through Dexter API helpers for consistent auth enforc
 
 ## Development
 
-For local dev, PM2, harness operations, and Supabase session maintenance, see [`docs/dev/HARNESS.md`](./docs/dev/HARNESS.md).
+For harness operations and Supabase session maintenance, see [`AGENTS.md`](./AGENTS.md#harness-operations).
 
 Dexter Studio uses Claude Agent SDK and Zod 4 in an isolated, non-workspace
 tooling profile so it cannot change the hosted MCP's Zod 3 runtime. Run
@@ -505,10 +524,13 @@ are off by default.
 
 | Repo | Role |
 |------|------|
-| [`dexter-api`](https://github.com/Dexter-DAO/dexter-api) | OAuth issuer, wallet resolver, OTS buyer-side implementation, x402 billing |
-| [`dexter-fe`](https://github.com/Dexter-DAO/dexter-fe) | Web frontend (Claude/ChatGPT connector auth, /wallet dashboard, admin) |
-| [`dexter-vault`](https://github.com/Dexter-DAO/dexter-vault) | Open Tabs Standard reference implementation (Anchor program on Solana) |
-| [`dexter-facilitator`](https://github.com/Dexter-DAO/dexter-facilitator) | x402 v2 payment facilitator (Solana + EVM) |
+| [`opendexter-ide`](https://github.com/Dexter-DAO/opendexter-ide) | OpenDexter plugins, local CLI and shared npm packages |
+| [`dexter-connect`](https://github.com/Dexter-DAO/dexter-connect) | Passkey sign-in and owner approvals for web apps |
+| [`dexter-x402-sdk`](https://github.com/Dexter-DAO/dexter-x402-sdk) | x402 payments, seller middleware and supplier Tabs |
+| `dexter-api` (private) | OAuth issuer, wallet resolver, OTS buyer-side implementation, x402 billing |
+| `dexter-fe` (private) | Web frontend (Claude/ChatGPT connector auth, /wallet dashboard, admin) |
+| `dexter-vault` (private) | The earlier Vault program (Anchor, Solana mainnet) behind OpenDexter's `vault` scope |
+| `dexter-facilitator` (private) | x402 v2 payment facilitator (Solana + EVM) |
 
 ---
 
