@@ -68,14 +68,14 @@ test('OAuth mode survives binding loss so a session cannot downgrade', () => {
   );
 
   assert.equal(isOAuthVaultSession(meta), true);
-  assert.deepEqual(oauthVaultIdentityOf(meta), OAUTH_IDENTITY);
+  assert.deepEqual(oauthVaultIdentityOf(meta), { rail: 'vault', ...OAUTH_IDENTITY });
   clearVaultBound(meta);
 
   assert.equal(isAccountBound(meta), true);
   assert.equal(isVaultBound(meta), false);
   assert.equal(isOAuthVaultSession(meta), true);
   assert.equal(isLegacyVaultSession(meta), false);
-  assert.deepEqual(oauthVaultIdentityOf(meta), OAUTH_IDENTITY);
+  assert.deepEqual(oauthVaultIdentityOf(meta), { rail: 'vault', ...OAUTH_IDENTITY });
 });
 
 test('same subject and surface survive token refresh in one OAuth session', () => {
@@ -105,7 +105,7 @@ test('a different valid subject or surface cannot inherit a bound session', () =
     );
   }
   assert.equal(isVaultBound(meta), true);
-  assert.deepEqual(oauthVaultIdentityOf(meta), OAUTH_IDENTITY);
+  assert.deepEqual(oauthVaultIdentityOf(meta), { rail: 'vault', ...OAUTH_IDENTITY });
 });
 
 test('a verified OAuth identity is unpinned before the first seed', () => {

@@ -44,9 +44,9 @@
   "dependencies": {
     "@dexterai/mcp-instructions": "2.4.2",
     "@dexterai/vault": "0.44.4",
-    "@dexterai/x402": "6.1.0",
+    "@dexterai/x402": "6.2.0",
     "@dexterai/x402-core": "1.5.2",
-    "@dexterai/x402-mcp-tools": "0.9.4",
+    "@dexterai/x402-mcp-tools": "0.9.5",
     "@dexterai/x402-skills": "file:./packages/x402-skills",
     "@modelcontextprotocol/ext-apps": "1.6.0",
     "@modelcontextprotocol/sdk": "1.30.0",

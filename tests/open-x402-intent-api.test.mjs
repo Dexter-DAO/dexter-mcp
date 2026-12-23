@@ -589,3 +589,62 @@ test('same-intent status pins the caller handle and never returns provider data'
   });
   assert.equal(Object.hasOwn(result, 'data'), false);
 });
+
+// ── Dexter Account rail ──────────────────────────────────────────────────────
+const ACCOUNT_CONN = `aac_${'b'.repeat(48)}`;
+const PAYEE = 'FR5pkk1ZmZHHnDdSqTj8eWYPYnUq8XhzQmqC8xH1abcd';
+
+test('Account consent links: new-connection page with one request_id, or a connection page', () => {
+  const fresh = 'https://dexter.cash/account/agents/new?request_id=req_01JDEXTER';
+  assert.equal(readOpenX402ConsentUrl({ consentUrl: fresh }), fresh);
+  assert.equal(readOpenX402ConsentUrl({ nextAction: { kind: 'grant', url: fresh } }), fresh);
+  const conn = `https://dexter.cash/account/agents/${ACCOUNT_CONN}`;
+  assert.equal(readOpenX402ConsentUrl({ consentUrl: conn }), conn);
+  for (const bad of [
+    'https://dexter.cash/account/agents/new',
+    'https://dexter.cash/account/agents/new?request_id=a',
+    'https://dexter.cash/account/agents/new?request_id=req_01JDEXTER&x=1',
+    'https://dexter.cash/account/agents/new?request_id=req_01JDEXTER&request_id=req_01JOTHER',
+    `https://dexter.cash/account/agents/${ACCOUNT_CONN}?x=1`,
+    'https://dexter.cash/account/agents/aac_short',
+    'https://dexter.cash/account/settings',
+    'https://evil.example/account/agents/new?request_id=req_01JDEXTER',
+  ]) {
+    assert.equal(readOpenX402ConsentUrl({ consentUrl: bad }), undefined, bad);
+  }
+  assert.equal(readOpenX402ConsentUrl({ nextAction: { kind: 'other', url: fresh } }), undefined);
+  const held = `https://dexter.cash/account/agents/${ACCOUNT_CONN}/approve/aap_${'d'.repeat(32)}`;
+  assert.equal(readOpenX402ConsentUrl({ approvalUrl: held }), held);
+  assert.equal(readOpenX402ConsentUrl({ approvalUrl: `${held}?x=1` }), undefined);
+  assert.equal(readOpenX402ConsentUrl({ approvalUrl: `https://dexter.cash/account/agents/${ACCOUNT_CONN}/approve/not-a-uuid` }), undefined);
+  assert.equal(readOpenX402ConsentUrl({ approvalUrl: `https://dexter.cash/account/agents/${ACCOUNT_CONN}/approve/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c` }), undefined);
+  assert.equal(readOpenX402ConsentUrl({ approvalUrl: `https://dexter.cash/account/agents/${ACCOUNT_CONN}` }), `https://dexter.cash/account/agents/${ACCOUNT_CONN}`);
+  assert.equal(readOpenX402ConsentUrl({ approval: { namespace: 'dexter-native-exact-owner-consent-link/v1', consentUrl: fresh } }), undefined);
+});
+
+test('permission_payee_mismatch says which seller this agent can pay, by name or short address', () => {
+  const grant = 'https://dexter.cash/account/agents/new?request_id=req_01JDEXTER';
+  const named = sanitizeOpenX402IntentResult({
+    ok: false, status: 'refused', error: 'permission_payee_mismatch',
+    detail: { permittedPayee: PAYEE, permittedPayeeName: 'seller.example.com' },
+    nextAction: { kind: 'grant', url: grant }, retryable: false,
+  });
+  assert.equal(named.message, 'This agent can only pay seller.example.com.');
+  assert.deepEqual(named.permittedPayee, { address: PAYEE, name: 'seller.example.com' });
+  assert.equal(named.consentUrl, grant);
+  assert.equal(named.error, 'permission_payee_mismatch');
+  assert.equal(Object.hasOwn(named, 'detail'), false);
+
+  const unnamed = sanitizeOpenX402IntentResult({
+    ok: false, error: 'permission_payee_mismatch',
+    detail: { permittedPayee: PAYEE, permittedPayeeName: null },
+  });
+  assert.equal(unnamed.message, 'This agent can only pay FR5p…abcd.');
+
+  const junk = sanitizeOpenX402IntentResult({
+    ok: false, error: 'permission_payee_mismatch',
+    detail: { permittedPayee: 'not an address', permittedPayeeName: '<b>x</b>' }, message: 'kept',
+  });
+  assert.equal(junk.message, 'kept');
+  assert.equal(Object.hasOwn(junk, 'permittedPayee'), false);
+});
